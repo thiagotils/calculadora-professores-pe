@@ -368,7 +368,7 @@
       const valorHoraAula = vencimentoBase / Number(sim.cargaHoraria);
       const aulasExtrasValor = valorHoraAula * (Math.max(0, Number(sim.aulasExtras) || 0));
 
-      const vrValor = sim.valeRefeicao ? (sim.cargaHoraria === '200' ? 437.75 : 328.31) : 0;
+      const vrValor = sim.valeRefeicao ? (sim.cargaHoraria === '200' ? 401.28 : 300.96) : 0;
       const outrosIsentos = Math.max(0, Number(sim.outrosIsentos) || 0);
 
       // Remuneração ordinária tributável
@@ -718,7 +718,7 @@
                       ${sim.valeRefeicao ? 'checked' : ''} onchange="updateField(${simId}, 'valeRefeicao', this.checked)" />
                     <div>
                       <span class="text-sm font-semibold text-slate-800">Vale-Refeição</span>
-                      <p class="text-xs text-slate-500">Valor automático pela carga horária (200 h/a: R$ 437,75 • 150 h/a: R$ 328,31)</p>
+                      <p class="text-xs text-slate-500">Valor automático pela carga horária (200 h/a: R$ 401,28 • 150 h/a: R$ 300,96)</p>
                     </div>
                   </div>
                   <span class="text-sm font-bold text-emerald-700">${formatBRL(res.vrValor)}</span>
