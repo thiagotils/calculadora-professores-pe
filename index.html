@@ -390,14 +390,11 @@
       // A) FOLHA MENSAL (SALÁRIO ORDINÁRIO)
       // =====================================================================
       const baseFunafinBruta = vencimentoBase + quinquenioValor;
-      const baseFunafin = sim.limitarTetoRpc
-        ? Math.min(baseFunafinBruta, tetoRpc)
-        : baseFunafinBruta;
+      const baseFunafin = sim.limitarTetoRpc ? Math.min(baseFunafinBruta, tetoRpc) : baseFunafinBruta;
       const funafinMensal = baseFunafin * 0.14;
 
       const irrfMensalObj = calculateIrrf2026(remuneracaoOrdinariaTributavel, funafinMensal, sim.dependentes);
 
-      // SINTEPE (1% sobre rendimentos tributáveis ordinários)
       const sintepe = sim.sintepe ? remuneracaoOrdinariaTributavel * 0.01 : 0;
       const sassepe = Math.max(0, Number(sim.sassepe) || 0);
       const outrosDescontos = Math.max(0, Number(sim.outrosDescontos) || 0);
@@ -418,7 +415,7 @@
       const liquidoMensal = Math.max(0, brutoMensal - descontosMensais);
 
       // =====================================================================
-      // B) 1/3 DE FÉRIAS (CÁLCULO SEPARADO DO SALÁRIO)
+      // B) 1/3 DE FÉRIAS (CÁLCULO SEPARADO DO SALÁRIO — SEM FUNAFIN)
       // =====================================================================
       let feriasBruto = 0;
       let baseFunafinFerias = 0;
@@ -432,14 +429,14 @@
 
       if (sim.tercoFerias) {
         feriasBruto = tercoFeriasPreview;
-        baseFunafinFerias = sim.limitarTetoRpc ? Math.min(feriasBruto, tetoRpc) : feriasBruto;
-        funafinFerias = baseFunafinFerias * 0.14;
-        const irrfFeriasObj = calculateIrrf2026(feriasBruto, funafinFerias, sim.dependentes);
+        baseFunafinFerias = 0;
+        funafinFerias = 0;
+        const irrfFeriasObj = calculateIrrf2026(feriasBruto, 0, sim.dependentes);
         irrfFerias = irrfFeriasObj.irrf;
         baseIrrfFerias = irrfFeriasObj.baseIrrf;
         redutor2026Ferias = irrfFeriasObj.redutor2026;
         usouSimplificadoFerias = irrfFeriasObj.usouSimplificado;
-        feriasDescontos = funafinFerias + irrfFerias;
+        feriasDescontos = irrfFerias;
         feriasLiquido = Math.max(0, feriasBruto - feriasDescontos);
       }
 
@@ -501,7 +498,6 @@
       const itensFerias = [];
       if (sim.tercoFerias) {
         itensFerias.push({ label: '1/3 de Férias', valor: feriasBruto, tipo: 'P' });
-        itensFerias.push({ label: 'Funafin sobre Férias (14%)', valor: funafinFerias, tipo: 'D' });
         itensFerias.push({
           label: irrfFerias > 0
             ? 'IRRF sobre Férias'
@@ -793,7 +789,7 @@
                         ${sim.tercoFerias ? 'checked' : ''} onchange="updateField(${simId}, 'tercoFerias', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">1/3 de Férias</span>
-                        <p class="text-xs text-slate-500">Cálculo separado do salário (incide FUNAFIN 14% e IRRF 2026)</p>
+                        <p class="text-xs text-slate-500">Cálculo separado do salário (isento de FUNAFIN; incide apenas IRRF 2026)</p>
                       </div>
                     </div>
                     <span class="text-sm font-bold text-amber-800">${formatBRL(res.tercoFeriasPreview)}</span>
@@ -994,10 +990,6 @@
                       <span class="font-semibold text-slate-900">${formatBRL(res.feriasBruto)}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-slate-700">Funafin sobre Férias (14%)</span>
-                      <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinFerias)}</span>
-                    </div>
-                    <div class="flex justify-between">
                       <span class="text-slate-700">IRRF sobre Férias</span>
                       <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfFerias)}</span>
                     </div>
@@ -1038,8 +1030,8 @@
                   </div>
                   ${sim.tercoFerias ? `
                     <div class="flex justify-between pt-1 border-t border-slate-100">
-                      <span>Base FUNAFIN / IRRF (Férias):</span>
-                      <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafinFerias)} / ${formatBRL(res.baseIrrfFerias)}</span>
+                      <span>Base IRRF (Férias — Isento FUNAFIN):</span>
+                      <span class="font-semibold text-slate-800">${formatBRL(res.baseIrrfFerias)}</span>
                     </div>
                   ` : ''}
                   ${sim.decimoTerceiro ? `
