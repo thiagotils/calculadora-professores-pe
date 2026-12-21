@@ -424,7 +424,6 @@
         gdaValor +
         aulasExtrasValor +
         vrValor +
-        transporteValor +
         outrosIsentos;
 
       const brutoMensal = vencimentoBase + adicionaisMensais;
@@ -473,7 +472,6 @@
       if (gdaValor > 0) itensMensais.push({ label: `Difícil Acesso — GDA (${gdaPct}%)`, valor: gdaValor, tipo: 'P' });
       if (aulasExtrasValor > 0) itensMensais.push({ label: `Aulas Extras (${sim.aulasExtras} h/a)`, valor: aulasExtrasValor, tipo: 'P' });
       if (vrValor > 0) itensMensais.push({ label: 'Vale-Refeição', valor: vrValor, tipo: 'P' });
-      if (transporteValor > 0) itensMensais.push({ label: `Auxílio-Transporte (${transporteDias} dias)`, valor: transporteValor, tipo: 'P' });
       if (outrosIsentos > 0) itensMensais.push({ label: 'Outros Rendimentos Isentos', valor: outrosIsentos, tipo: 'P' });
 
       if (funafinMensal > 0) itensMensais.push({ label: 'Funafin (14%)', valor: funafinMensal, tipo: 'D' });
@@ -727,7 +725,7 @@
                         ${sim.auxilioTransporte ? 'checked' : ''} onchange="updateField(${simId}, 'auxilioTransporte', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">Auxílio-Transporte</span>
-                        <p class="text-xs text-slate-500">Desconto em folha de 1,5% do vencimento base</p>
+                        <p class="text-xs text-slate-500">Desconto em folha de 1,5% do vencimento base (crédito em cartão — RMR)</p>
                       </div>
                     </label>
 
@@ -747,8 +745,8 @@
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-xs">
-                    <span class="text-slate-600">
-                      Provento isento: <strong class="text-emerald-700">+ ${formatBRL(res.transporteValor)}</strong>
+                    <span class="text-slate-500">
+                      Crédito no cartão VEM: <strong class="text-slate-700">${formatBRL(res.transporteValor)}</strong>
                     </span>
                     <span class="text-slate-600">
                       Desconto em folha (1,5%): <strong class="text-rose-700">- ${formatBRL(res.descontoTransporte)}</strong>
