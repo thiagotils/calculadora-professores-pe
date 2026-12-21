@@ -107,7 +107,7 @@
     </div>
   </footer>
 
-  <!-- Toast de Feedback (substitui alert) -->
+  <!-- Toast de Feedback -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg transition-opacity duration-200">
     <span id="toast-msg"></span>
   </div>
@@ -371,7 +371,7 @@
       const vrValor = sim.valeRefeicao ? (sim.cargaHoraria === '200' ? 437.75 : 328.31) : 0;
       const outrosIsentos = Math.max(0, Number(sim.outrosIsentos) || 0);
 
-      // Remuneração ordinária tributável (base para prévia de 1/3 de férias e 13º)
+      // Remuneração ordinária tributável
       const remuneracaoOrdinariaTributavel =
         vencimentoBase +
         quinquenioValor +
@@ -469,7 +469,7 @@
         decimoLiquido = Math.max(0, decimoBruto - decimoDescontos);
       }
 
-      // Totais consolidados (Folha Mensal + Folhas Extras selecionadas)
+      // Totais consolidados
       const funafinTotal = funafinMensal + funafinFerias + funafin13;
       const irrfTotal = irrfMensalObj.irrf + irrfFerias + irrf13;
       const rendimentoBruto = brutoMensal + feriasBruto + decimoBruto;
@@ -485,74 +485,95 @@
       if (integralValor > 0) itensMensais.push({ label: 'Escola Integral / EREM / ETE', valor: integralValor, tipo: 'P' });
       if (gdaValor > 0) itensMensais.push({ label: `Difícil Acesso — GDA (${sim.gda}%)`, valor: gdaValor, tipo: 'P' });
       if (aulasExtrasValor > 0) itensMensais.push({ label: `Aulas Extras (${sim.aulasExtras} h/a)`, valor: aulasExtrasValor, tipo: 'P' });
-      if (vrValor > 0) itensMensais.push({ label: 'Vale-Refeição (Isento)', valor: vrValor, tipo: 'P' });
+      if (vrValor > 0) itensMensais.push({ label: 'Vale-Refeição', valor: vrValor, tipo: 'P' });
       if (outrosIsentos > 0) itensMensais.push({ label: 'Outros Rendimentos Isentos', valor: outrosIsentos, tipo: 'P' });
 
-      if (funafinMensal > 0) itensMensais.push({ label: 'FUNAFIN Mensal (14%)', valor: funafinMensal, tipo: 'D' });
-      if (irrfMensalObj.irrf > 0) itensMensais.push({ label: 'IRRF Mensal (Regra 2026)', valor: irrfMensalObj.irrf, tipo: 'D' });
+      if (funafinMensal > 0) itensMensais.push({ label: 'Funafin (14%)', valor: funafinMensal, tipo: 'D' });
+      if (irrfMensalObj.irrf > 0) {
+        itensMensais.push({ label: 'IRRF', valor: irrfMensalObj.irrf, tipo: 'D' });
+      } else if (irrfMensalObj.redutor2026 > 0) {
+        itensMensais.push({ label: 'IRRF (Isento — Redutor 2026)', valor: 0, tipo: 'D' });
+      }
       if (sintepe > 0) itensMensais.push({ label: 'SINTEPE (1%)', valor: sintepe, tipo: 'D' });
       if (sassepe > 0) itensMensais.push({ label: 'SASSEPE', valor: sassepe, tipo: 'D' });
       if (outrosDescontos > 0) itensMensais.push({ label: 'Outros Descontos / Consignados', valor: outrosDescontos, tipo: 'D' });
 
       const itensFerias = [];
       if (sim.tercoFerias) {
-        itensFerias.push({ label: '1/3 Constitucional de Férias', valor: feriasBruto, tipo: 'P' });
-        itensFerias.push({ label: 'FUNAFIN sobre 1/3 de Férias (14%)', valor: funafinFerias, tipo: 'D' });
-        const labelIrrfFerias = irrfFerias > 0
-          ? 'IRRF sobre 1/3 de Férias (Separado)'
-          : (redutor2026Ferias > 0 ? 'IRRF sobre 1/3 de Férias (Isento — Redutor 2026)' : 'IRRF sobre 1/3 de Férias (Isento)');
-        itensFerias.push({ label: labelIrrfFerias, valor: irrfFerias, tipo: 'D' });
+        itensFerias.push({ label: '1/3 de Férias', valor: feriasBruto, tipo: 'P' });
+        itensFerias.push({ label: 'Funafin sobre Férias (14%)', valor: funafinFerias, tipo: 'D' });
+        itensFerias.push({
+          label: irrfFerias > 0
+            ? 'IRRF sobre Férias'
+            : (redutor2026Ferias > 0 ? 'IRRF sobre Férias (Isento — Redutor 2026)' : 'IRRF sobre Férias (Isento)'),
+          valor: irrfFerias,
+          tipo: 'D'
+        });
       }
 
       const itens13 = [];
       if (sim.decimoTerceiro) {
-        itens13.push({ label: '13º Salário Integral', valor: decimoBruto, tipo: 'P' });
-        itens13.push({ label: 'FUNAFIN sobre 13º Salário (14%)', valor: funafin13, tipo: 'D' });
-        const labelIrrf13 = irrf13 > 0
-          ? 'IRRF sobre 13º Salário (Exclusivo)'
-          : (redutor2026_13 > 0 ? 'IRRF sobre 13º Salário (Isento — Redutor 2026)' : 'IRRF sobre 13º Salário (Isento)');
-        itens13.push({ label: labelIrrf13, valor: irrf13, tipo: 'D' });
+        itens13.push({ label: '13º Salário', valor: decimoBruto, tipo: 'P' });
+        itens13.push({ label: 'Funafin sobre 13º Salário (14%)', valor: funafin13, tipo: 'D' });
+        itens13.push({
+          label: irrf13 > 0
+            ? 'IRRF sobre 13º Salário (Tributação Exclusiva)'
+            : (redutor2026_13 > 0 ? 'IRRF sobre 13º Salário (Isento — Redutor 2026)' : 'IRRF sobre 13º Salário (Isento)'),
+          valor: irrf13,
+          tipo: 'D'
+        });
       }
 
       return {
         vencimentoBase,
+        quinquenioValor,
+        edEspecialValor,
+        apoioValor,
+        integralValor,
+        gdaValor,
+        valorHoraAula,
+        aulasExtrasValor,
+        vrValor,
+        outrosIsentos,
         adicionaisMensais,
+        tercoFeriasPreview,
+        decimoTerceiroPreview,
+        baseFunafin,
+        funafinMensal,
+        irrfMensal: irrfMensalObj.irrf,
+        baseIrrfMensal: irrfMensalObj.baseIrrf,
+        usouSimplificadoMensal: irrfMensalObj.usouSimplificado,
+        redutor2026Mensal: irrfMensalObj.redutor2026,
+        sintepe,
+        sassepe,
+        outrosDescontos,
+        outrosDescontosTotal,
         brutoMensal,
         descontosMensais,
         liquidoMensal,
-        rendimentoBruto,
-        funafin: funafinTotal,
-        funafinMensal,
-        funafinFerias,
-        funafin13,
-        irrf: irrfTotal,
-        irrfMensal: irrfMensalObj.irrf,
-        irrfFerias,
-        irrf13,
-        sintepe,
-        outrosDescontosTotal,
-        totalDescontos,
-        rendimentoLiquido,
-        baseFunafin,
-        baseFunafinFerias,
-        baseFunafin13,
-        baseIrrf: irrfMensalObj.baseIrrf,
-        baseIrrfFerias,
-        baseIrrf13,
-        usouSimplificado: irrfMensalObj.usouSimplificado,
-        redutor2026: irrfMensalObj.redutor2026,
-        usouSimplificadoFerias,
-        redutor2026Ferias,
-        usouSimplificado13,
-        redutor2026_13,
         feriasBruto,
+        baseFunafinFerias,
+        funafinFerias,
+        irrfFerias,
+        baseIrrfFerias,
+        redutor2026Ferias,
+        usouSimplificadoFerias,
         feriasDescontos,
         feriasLiquido,
         decimoBruto,
+        baseFunafin13,
+        funafin13,
+        irrf13,
+        baseIrrf13,
+        redutor2026_13,
+        usouSimplificado13,
         decimoDescontos,
         decimoLiquido,
-        tercoFeriasPreview,
-        decimoTerceiroPreview,
+        funafinTotal,
+        irrfTotal,
+        rendimentoBruto,
+        totalDescontos,
+        rendimentoLiquido,
         itensMensais,
         itensFerias,
         itens13
@@ -565,8 +586,11 @@
     function renderSimulation(simId) {
       const sim = state[simId];
       const res = calculateSimulation(sim);
+      const container = document.getElementById(`sim${simId}-container`);
+      if (!container) return;
+
       const isMagisterio = sim.matriz === 'magisterio';
-      const vrValor = sim.cargaHoraria === '200' ? 'R$ 437,75' : 'R$ 328,31';
+      const temFolhaExtra = sim.tercoFerias || sim.decimoTerceiro;
 
       const leftTabs = [
         { id: 'carreira', label: 'Carreira' },
@@ -580,478 +604,458 @@
         { id: 'detalhamento', label: 'Detalhamento' }
       ];
 
-      const matrizLabels = {
-        magisterio: 'Magistério',
-        lic: 'Licenciatura',
-        esp: 'Especialização',
-        mes: 'Mestrado',
-        dou: 'Doutorado'
-      };
+      const tabBtnClass = (active) => active
+        ? 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-lg bg-white text-brand-800 border-t border-x border-slate-200 -mb-px'
+        : 'px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg text-slate-600 hover:text-brand-700 hover:bg-slate-100/80 transition';
 
-      const subtitle = isMagisterio
-        ? `${sim.periodo === '2026' ? 'Jun/2026' : 'Jun/2025'} • ${sim.cargaHoraria}h/a • Magistério`
-        : `${sim.periodo === '2026' ? 'Jun/2026' : 'Jun/2025'} • ${sim.cargaHoraria}h/a • ${matrizLabels[sim.matriz]} • Classe ${sim.classe} / Faixa ${sim.faixa}`;
+      const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-100 disabled:text-slate-400';
+      const labelClass = 'block text-xs font-semibold text-slate-600 mb-1';
 
-      const container = document.getElementById(`sim${simId}-container`);
       container.innerHTML = `
+        <!-- Cabeçalho da Simulação -->
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold">
-              ${simId}
-            </span>
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-700 text-white font-bold text-xs">${simId}</span>
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Simulação ${simId}</h2>
           </div>
-          <span class="text-xs font-medium text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
-            ${subtitle}
+          <span class="text-xs font-medium text-slate-500">
+            ${sim.periodo === '2026' ? 'Junho/2026 (PLC 3933/2026)' : 'Junho/2025'} • ${sim.cargaHoraria} h/a ${isMagisterio ? '• Magistério' : `• Classe ${sim.classe} / Faixa ${sim.faixa}`}
           </span>
         </div>
 
+        <!-- Corpo em 2 Colunas -->
         <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-          <!-- COLUNA ESQUERDA: PARÂMETROS (7 cols) -->
-          <div class="lg:col-span-7 p-4 sm:p-5 flex flex-col">
-            <!-- Abas Esquerda -->
-            <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3 mb-4">
+
+          <!-- COLUNA ESQUERDA: Parâmetros -->
+          <div class="lg:col-span-7 p-4 sm:p-5">
+            <div class="flex flex-wrap gap-1 border-b border-slate-200 mb-4">
               ${leftTabs.map(t => `
-                <button type="button" onclick="setTab(${simId}, 'leftTab', '${t.id}')"
-                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
-                    sim.leftTab === t.id
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }">
+                <button type="button" onclick="setTab(${simId}, 'leftTab', '${t.id}')" class="${tabBtnClass(sim.leftTab === t.id)}">
                   ${t.label}
                 </button>
               `).join('')}
             </div>
 
-            <div class="flex-1">
-              ${sim.leftTab === 'carreira' ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Período / Vigência</label>
-                    <select onchange="updateField(${simId}, 'periodo', this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
-                      <option value="2026" ${sim.periodo === '2026' ? 'selected' : ''}>Junho 2026 (PLC 3933/2026)</option>
-                      <option value="2025" ${sim.periodo === '2025' ? 'selected' : ''}>Junho 2025</option>
-                    </select>
-                  </div>
+            ${sim.leftTab === 'carreira' ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="${labelClass}">Período / Vigência</label>
+                  <select class="${inputClass}" onchange="updateField(${simId}, 'periodo', this.value)">
+                    <option value="2026" ${sim.periodo === '2026' ? 'selected' : ''}>A partir de 06/2026 (PLC 3933/2026)</option>
+                    <option value="2025" ${sim.periodo === '2025' ? 'selected' : ''}>A partir de 06/2025 (Tabela Anterior)</option>
+                  </select>
+                </div>
 
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Carga Horária</label>
-                    <select onchange="updateField(${simId}, 'cargaHoraria', this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
-                      <option value="150" ${sim.cargaHoraria === '150' ? 'selected' : ''}>150 h/a</option>
-                      <option value="200" ${sim.cargaHoraria === '200' ? 'selected' : ''}>200 h/a</option>
-                    </select>
-                  </div>
+                <div>
+                  <label class="${labelClass}">Carga Horária</label>
+                  <select class="${inputClass}" onchange="updateField(${simId}, 'cargaHoraria', this.value)">
+                    <option value="200" ${sim.cargaHoraria === '200' ? 'selected' : ''}>200 horas/aula mensais</option>
+                    <option value="150" ${sim.cargaHoraria === '150' ? 'selected' : ''}>150 horas/aula mensais</option>
+                  </select>
+                </div>
 
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Matriz (Titulação)</label>
-                    <select onchange="updateField(${simId}, 'matriz', this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
-                      <option value="magisterio" ${sim.matriz === 'magisterio' ? 'selected' : ''}>Magistério</option>
-                      <option value="lic" ${sim.matriz === 'lic' ? 'selected' : ''}>Licenciatura Plena</option>
-                      <option value="esp" ${sim.matriz === 'esp' ? 'selected' : ''}>Especialização</option>
-                      <option value="mes" ${sim.matriz === 'mes' ? 'selected' : ''}>Mestrado</option>
-                      <option value="dou" ${sim.matriz === 'dou' ? 'selected' : ''}>Doutorado</option>
-                    </select>
-                  </div>
+                <div class="sm:col-span-2">
+                  <label class="${labelClass}">Matriz / Titulação</label>
+                  <select class="${inputClass}" onchange="updateField(${simId}, 'matriz', this.value)">
+                    <option value="magisterio" ${sim.matriz === 'magisterio' ? 'selected' : ''}>Professor com Formação em Magistério</option>
+                    <option value="lic" ${sim.matriz === 'lic' ? 'selected' : ''}>Graduação em Licenciatura Plena</option>
+                    <option value="esp" ${sim.matriz === 'esp' ? 'selected' : ''}>Graduação em Licenciatura Plena e Especialização</option>
+                    <option value="mes" ${sim.matriz === 'mes' ? 'selected' : ''}>Graduação em Licenciatura Plena e Mestrado</option>
+                    <option value="dou" ${sim.matriz === 'dou' ? 'selected' : ''}>Graduação em Licenciatura Plena e Doutorado</option>
+                  </select>
+                </div>
 
-                  <div class="grid grid-cols-2 gap-3">
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Classe</label>
-                      <select onchange="updateField(${simId}, 'classe', this.value)" ${isMagisterio ? 'disabled' : ''}
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none disabled:bg-slate-100 disabled:text-slate-400">
-                        ${['I', 'II', 'III', 'IV'].map(c => `<option value="${c}" ${sim.classe === c ? 'selected' : ''}>Classe ${c}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Faixa</label>
-                      <select onchange="updateField(${simId}, 'faixa', this.value)" ${isMagisterio ? 'disabled' : ''}
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none disabled:bg-slate-100 disabled:text-slate-400">
-                        ${['A', 'B', 'C', 'D'].map(f => `<option value="${f}" ${sim.faixa === f ? 'selected' : ''}>Faixa ${f}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
+                <div>
+                  <label class="${labelClass}">Série de Classe</label>
+                  <select class="${inputClass}" ${isMagisterio ? 'disabled' : ''} onchange="updateField(${simId}, 'classe', this.value)">
+                    ${['I', 'II', 'III', 'IV'].map(c => `<option value="${c}" ${sim.classe === c ? 'selected' : ''}>Classe ${c}</option>`).join('')}
+                  </select>
+                </div>
 
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Quinquênios (+5% cada sobre base)</label>
-                    <select onchange="updateField(${simId}, 'quinquenios', Number(this.value))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
-                      ${[0, 1, 2, 3, 4, 5, 6, 7].map(q => `<option value="${q}" ${sim.quinquenios === q ? 'selected' : ''}>${q} (${q * 5}%)</option>`).join('')}
-                    </select>
-                  </div>
+                <div>
+                  <label class="${labelClass}">Faixa Salarial</label>
+                  <select class="${inputClass}" ${isMagisterio ? 'disabled' : ''} onchange="updateField(${simId}, 'faixa', this.value)">
+                    ${['A', 'B', 'C', 'D'].map(f => `<option value="${f}" ${sim.faixa === f ? 'selected' : ''}>Faixa ${f}</option>`).join('')}
+                  </select>
+                </div>
 
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nº de Dependentes (IRRF)</label>
-                    <input type="number" min="0" max="20" step="1" value="${sim.dependentes}"
-                      onchange="updateField(${simId}, 'dependentes', Math.max(0, parseInt(this.value, 10) || 0))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
-                  </div>
-
-                  <div class="sm:col-span-2 pt-1">
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none p-2.5 rounded-lg bg-slate-50 border border-slate-200 w-full hover:bg-slate-100 transition">
-                      <input type="checkbox" ${sim.sintepe ? 'checked' : ''}
-                        onchange="updateField(${simId}, 'sintepe', this.checked)"
-                        class="w-4 h-4 rounded text-brand-700 focus:ring-brand-600" />
-                      <span class="text-sm font-medium text-slate-700">
-                        Sindicalizado (SINTEPE — 1% sobre rendimentos tributáveis)
-                      </span>
-                    </label>
+                <div>
+                  <label class="${labelClass}">Quinquênios (5% cada)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" min="0" max="10" step="1" value="${sim.quinquenios}"
+                      class="${inputClass}" onchange="updateField(${simId}, 'quinquenios', Math.max(0, Math.min(10, parseInt(this.value) || 0)))" />
+                    <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">${sim.quinquenios * 5}% (${formatBRL(res.quinquenioValor)})</span>
                   </div>
                 </div>
-              ` : ''}
 
-              ${sim.leftTab === 'adicionais' ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div class="sm:col-span-2">
-                    <label class="inline-flex items-center justify-between gap-2.5 cursor-pointer select-none p-2.5 rounded-lg bg-brand-50/70 border border-brand-200 w-full">
-                      <span class="inline-flex items-center gap-2.5">
-                        <input type="checkbox" ${sim.valeRefeicao ? 'checked' : ''}
-                          onchange="updateField(${simId}, 'valeRefeicao', this.checked)"
-                          class="w-4 h-4 rounded text-brand-700 focus:ring-brand-600" />
-                        <span class="text-sm font-semibold text-brand-900">Vale-Refeição (Isento)</span>
-                      </span>
-                      <span class="text-xs font-bold text-brand-800 bg-white px-2.5 py-1 rounded-md border border-brand-200">
-                        ${vrValor}
-                      </span>
-                    </label>
+                <div>
+                  <label class="${labelClass}">Nº de Dependentes (IRRF)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" min="0" max="15" step="1" value="${sim.dependentes}"
+                      class="${inputClass}" onchange="updateField(${simId}, 'dependentes', Math.max(0, Math.min(15, parseInt(this.value) || 0)))" />
+                    <span class="text-xs font-medium text-slate-500 whitespace-nowrap">${formatBRL(sim.dependentes * 189.59)}</span>
                   </div>
+                </div>
 
+                <div class="sm:col-span-2 pt-1">
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/40 transition">
+                    <div class="flex items-center gap-2.5">
+                      <input type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                        ${sim.sintepe ? 'checked' : ''} onchange="updateField(${simId}, 'sintepe', this.checked)" />
+                      <div>
+                        <span class="text-sm font-semibold text-slate-800">Sindicalizado ao SINTEPE (1%)</span>
+                        <p class="text-xs text-slate-500">Incide 1% sobre os rendimentos tributáveis mensais</p>
+                      </div>
+                    </div>
+                    <span class="text-sm font-bold text-slate-700">${formatBRL(res.sintepe)}</span>
+                  </label>
+                </div>
+              </div>
+            ` : ''}
+
+            ${sim.leftTab === 'adicionais' ? `
+              <div class="space-y-4">
+                <!-- Vale-Refeição -->
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/40 transition">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                      ${sim.valeRefeicao ? 'checked' : ''} onchange="updateField(${simId}, 'valeRefeicao', this.checked)" />
+                    <div>
+                      <span class="text-sm font-semibold text-slate-800">Vale-Refeição</span>
+                      <p class="text-xs text-slate-500">Valor automático pela carga horária (200 h/a: R$ 437,75 • 150 h/a: R$ 328,31)</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold text-emerald-700">${formatBRL(res.vrValor)}</span>
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Gratificação de Educação Especial</label>
-                    <select onchange="updateField(${simId}, 'edEspecial', this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
+                    <label class="${labelClass}">Gratificação de Educação Especial</label>
+                    <select class="${inputClass}" onchange="updateField(${simId}, 'edEspecial', this.value)">
                       ${ED_ESPECIAL_OPTIONS.map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                     </select>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Educador de Apoio</label>
-                    <select onchange="updateField(${simId}, 'educadorApoio', this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
+                    <label class="${labelClass}">Educador de Apoio</label>
+                    <select class="${inputClass}" onchange="updateField(${simId}, 'educadorApoio', this.value)">
                       ${APOIO_OPTIONS.map(o => `<option value="${o.value}" ${sim.educadorApoio === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                     </select>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Escola Integral / EREM / ETE</label>
-                    <select onchange="updateIntegralTipo(${simId}, this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
+                    <label class="${labelClass}">Escola Integral / EREM / ETE (Regime)</label>
+                    <select class="${inputClass}" onchange="updateIntegralTipo(${simId}, this.value)">
                       <option value="nao" ${sim.escolaIntegralTipo === 'nao' ? 'selected' : ''}>Não (R$ 0,00)</option>
-                      <option value="semi" ${sim.escolaIntegralTipo === 'semi' ? 'selected' : ''}>Semi-integral / 35h</option>
-                      <option value="integral" ${sim.escolaIntegralTipo === 'integral' ? 'selected' : ''}>Integral / 45h</option>
-                      <option value="personalizado" ${sim.escolaIntegralTipo === 'personalizado' ? 'selected' : ''}>Personalizado</option>
+                      <option value="semi" ${sim.escolaIntegralTipo === 'semi' ? 'selected' : ''}>Semi-integral / Referência (R$ 1.178,50)</option>
+                      <option value="integral" ${sim.escolaIntegralTipo === 'integral' ? 'selected' : ''}>Integral / Referência (R$ 2.357,00)</option>
+                      <option value="personalizado" ${sim.escolaIntegralTipo === 'personalizado' ? 'selected' : ''}>Valor personalizado</option>
                     </select>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Valor Escola Integral (R$ editável)</label>
+                    <label class="${labelClass}">Valor Escola Integral (Editável — R$)</label>
                     <input type="number" min="0" step="0.01" value="${sim.escolaIntegralValor}"
-                      onchange="updateIntegralValor(${simId}, this.value)"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+                      class="${inputClass}" onchange="updateIntegralValor(${simId}, this.value)" />
                   </div>
 
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Difícil Acesso — GDA (s/ FUNAFIN)</label>
-                    <select onchange="updateField(${simId}, 'gda', Number(this.value))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none">
-                      <option value="0" ${sim.gda === 0 ? 'selected' : ''}>Não (0%)</option>
-                      <option value="30" ${sim.gda === 30 ? 'selected' : ''}>30% sobre Vencimento Base</option>
-                      <option value="40" ${sim.gda === 40 ? 'selected' : ''}>40% sobre Vencimento Base</option>
-                    </select>
+                    <label class="${labelClass}">Difícil Acesso — GDA (% sobre base)</label>
+                    <div class="flex items-center gap-2">
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'gda', Number(this.value))">
+                        <option value="0" ${sim.gda === 0 ? 'selected' : ''}>Não (0%)</option>
+                        <option value="30" ${sim.gda === 30 ? 'selected' : ''}>30% sobre vencimento base</option>
+                        <option value="40" ${sim.gda === 40 ? 'selected' : ''}>40% sobre vencimento base</option>
+                      </select>
+                      <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">${formatBRL(res.gdaValor)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Não sofre desconto de FUNAFIN; incide IRRF.</p>
                   </div>
 
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Aulas Extras no mês (qtd.)</label>
-                    <input type="number" min="0" max="200" step="1" value="${sim.aulasExtras}"
-                      onchange="updateField(${simId}, 'aulasExtras', Math.max(0, Number(this.value) || 0))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
-                  </div>
-
-                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <label class="inline-flex items-center justify-between gap-2.5 cursor-pointer select-none p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition">
-                      <span class="inline-flex items-center gap-2.5">
-                        <input type="checkbox" ${sim.tercoFerias ? 'checked' : ''}
-                          onchange="updateField(${simId}, 'tercoFerias', this.checked)"
-                          class="w-4 h-4 rounded text-brand-700 focus:ring-brand-600" />
-                        <span class="text-sm font-medium text-slate-700">1/3 de Férias</span>
-                      </span>
-                      <span class="text-xs font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
-                        ${formatBRL(res.tercoFeriasPreview)}
-                      </span>
-                    </label>
-
-                    <label class="inline-flex items-center justify-between gap-2.5 cursor-pointer select-none p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:bg-slate-100 transition">
-                      <span class="inline-flex items-center gap-2.5">
-                        <input type="checkbox" ${sim.decimoTerceiro ? 'checked' : ''}
-                          onchange="updateField(${simId}, 'decimoTerceiro', this.checked)"
-                          class="w-4 h-4 rounded text-brand-700 focus:ring-brand-600" />
-                        <span class="text-sm font-medium text-slate-700">13º Salário</span>
-                      </span>
-                      <span class="text-xs font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
-                        ${formatBRL(res.decimoTerceiroPreview)}
-                      </span>
-                    </label>
+                    <label class="${labelClass}">Aulas Extras (Qtd. h/a no mês)</label>
+                    <div class="flex items-center gap-2">
+                      <input type="number" min="0" max="150" step="1" value="${sim.aulasExtras}"
+                        class="${inputClass}" onchange="updateField(${simId}, 'aulasExtras', Math.max(0, Number(this.value) || 0))" />
+                      <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">${formatBRL(res.aulasExtrasValor)}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Hora-aula base: ${formatBRL(res.valorHoraAula)}</p>
                   </div>
                 </div>
-              ` : ''}
 
-              ${sim.leftTab === 'previdencia' ? `
-                <div class="space-y-4">
-                  <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
-                    <p class="font-semibold">Regime Próprio de Previdência de Pernambuco (FUNAFIN)</p>
-                    <p class="text-brand-800/90 mt-1">
-                      Alíquota fixa de <strong>14%</strong> incidente sobre o Vencimento Básico + Quinquênios. Quando marcados, o <strong>1/3 de Férias</strong> e o <strong>13º Salário</strong> têm contribuição calculada separadamente.
-                    </p>
-                  </div>
+                <!-- Parcelas Eventuais: 1/3 de Férias e 13º Salário -->
+                <div class="pt-2 border-t border-slate-200 space-y-2.5">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Parcelas Eventuais (Folhas / Cálculos Separados)</p>
 
-                  <div>
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none p-2.5 rounded-lg bg-slate-50 border border-slate-200 w-full hover:bg-slate-100 transition">
-                      <input type="checkbox" ${sim.limitarTetoRpc ? 'checked' : ''}
-                        onchange="updateField(${simId}, 'limitarTetoRpc', this.checked)"
-                        class="w-4 h-4 rounded text-brand-700 focus:ring-brand-600" />
-                      <span class="text-sm font-medium text-slate-700">
-                        Limitar base do FUNAFIN ao teto do INSS (Regime de Previdência Complementar — RPC)
-                      </span>
-                    </label>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-600 mb-1">Teto do INSS (R$)</label>
-                      <input type="number" min="0" step="0.01" value="${sim.tetoInss}"
-                        ${!sim.limitarTetoRpc ? 'disabled' : ''}
-                        onchange="updateField(${simId}, 'tetoInss', Math.max(0, Number(this.value) || 0))"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-amber-200/80 bg-amber-50/40 cursor-pointer hover:bg-amber-50 transition">
+                    <div class="flex items-center gap-2.5">
+                      <input type="checkbox" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
+                        ${sim.tercoFerias ? 'checked' : ''} onchange="updateField(${simId}, 'tercoFerias', this.checked)" />
+                      <div>
+                        <span class="text-sm font-semibold text-slate-800">1/3 de Férias</span>
+                        <p class="text-xs text-slate-500">Cálculo separado do salário (incide FUNAFIN 14% e IRRF 2026)</p>
+                      </div>
                     </div>
+                    <span class="text-sm font-bold text-amber-800">${formatBRL(res.tercoFeriasPreview)}</span>
+                  </label>
 
-                    <div class="flex flex-col justify-center p-3 rounded-lg bg-slate-50 border border-slate-200">
-                      <span class="text-xs text-slate-500">Contribuição FUNAFIN calculada</span>
-                      <span class="text-base font-bold text-rose-700 mt-0.5">${formatBRL(res.funafin)}</span>
-                      ${(sim.tercoFerias || sim.decimoTerceiro) ? `
-                        <span class="text-[11px] text-slate-500 mt-0.5">
-                          Mensal: ${formatBRL(res.funafinMensal)}${sim.tercoFerias ? ` • Férias: ${formatBRL(res.funafinFerias)}` : ''}${sim.decimoTerceiro ? ` • 13º: ${formatBRL(res.funafin13)}` : ''}
-                        </span>
-                      ` : ''}
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-cyan-200/80 bg-cyan-50/40 cursor-pointer hover:bg-cyan-50 transition">
+                    <div class="flex items-center gap-2.5">
+                      <input type="checkbox" class="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500"
+                        ${sim.decimoTerceiro ? 'checked' : ''} onchange="updateField(${simId}, 'decimoTerceiro', this.checked)" />
+                      <div>
+                        <span class="text-sm font-semibold text-slate-800">13º Salário</span>
+                        <p class="text-xs text-slate-500">Folha separada (incide FUNAFIN 14% e IRRF exclusivo na fonte)</p>
+                      </div>
                     </div>
-                  </div>
+                    <span class="text-sm font-bold text-cyan-800">${formatBRL(res.decimoTerceiroPreview)}</span>
+                  </label>
                 </div>
-              ` : ''}
+              </div>
+            ` : ''}
 
-              ${sim.leftTab === 'outros' ? `
+            ${sim.leftTab === 'previdencia' ? `
+              <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
+                  <p class="font-bold">Regime Próprio de Pernambuco — FUNAFIN</p>
+                  <p class="text-xs text-brand-800 mt-1">
+                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base + Quinquênios).
+                  </p>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/30 transition">
+                  <input type="checkbox" class="w-4 h-4 mt-0.5 rounded text-brand-600 focus:ring-brand-500"
+                    ${sim.limitarTetoRpc ? 'checked' : ''} onchange="updateField(${simId}, 'limitarTetoRpc', this.checked)" />
+                  <div>
+                    <span class="text-sm font-semibold text-slate-800">Limitar contribuição ao Teto do INSS (RPC)</span>
+                    <p class="text-xs text-slate-500">Marque esta opção se você ingressou sob o Regime de Previdência Complementar.</p>
+                  </div>
+                </label>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">SASSEPE (valor livre em R$)</label>
-                    <input type="number" min="0" step="0.01" value="${sim.sassepe}"
-                      onchange="updateField(${simId}, 'sassepe', Math.max(0, Number(this.value) || 0))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+                    <label class="${labelClass}">Teto do INSS considerado (R$)</label>
+                    <input type="number" min="0" step="0.01" value="${sim.tetoInss}"
+                      ${!sim.limitarTetoRpc ? 'disabled' : ''}
+                      class="${inputClass}" onchange="updateField(${simId}, 'tetoInss', Math.max(0, Number(this.value) || 0))" />
                   </div>
 
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Outros Descontos / Consignados (R$)</label>
-                    <input type="number" min="0" step="0.01" value="${sim.outrosDescontos}"
-                      onchange="updateField(${simId}, 'outrosDescontos', Math.max(0, Number(this.value) || 0))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
-                  </div>
-
-                  <div class="sm:col-span-2">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Outros Rendimentos Isentos (R$)</label>
-                    <input type="number" min="0" step="0.01" value="${sim.outrosIsentos}"
-                      onchange="updateField(${simId}, 'outrosIsentos', Math.max(0, Number(this.value) || 0))"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none" />
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-center">
+                    <span class="text-xs text-slate-500">FUNAFIN Mensal (14%)</span>
+                    <span class="text-base font-bold text-slate-800">${formatBRL(res.funafinMensal)}</span>
+                    <span class="text-[11px] text-slate-500">Base: ${formatBRL(res.baseFunafin)}</span>
                   </div>
                 </div>
-              ` : ''}
-            </div>
+              </div>
+            ` : ''}
+
+            ${sim.leftTab === 'outros' ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="${labelClass}">SASSEPE (Valor livre — R$)</label>
+                  <input type="number" min="0" step="0.01" value="${sim.sassepe}"
+                    class="${inputClass}" onchange="updateField(${simId}, 'sassepe', Math.max(0, Number(this.value) || 0))" />
+                  <p class="text-[11px] text-slate-500 mt-1">Informe o valor descontado em folha do plano SASSEPE.</p>
+                </div>
+
+                <div>
+                  <label class="${labelClass}">Outros Descontos / Consignados (R$)</label>
+                  <input type="number" min="0" step="0.01" value="${sim.outrosDescontos}"
+                    class="${inputClass}" onchange="updateField(${simId}, 'outrosDescontos', Math.max(0, Number(this.value) || 0))" />
+                  <p class="text-[11px] text-slate-500 mt-1">Empréstimos, seguros, pensão ou associações.</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="${labelClass}">Outros Rendimentos Isentos (R$)</label>
+                  <input type="number" min="0" step="0.01" value="${sim.outrosIsentos}"
+                    class="${inputClass}" onchange="updateField(${simId}, 'outrosIsentos', Math.max(0, Number(this.value) || 0))" />
+                  <p class="text-[11px] text-slate-500 mt-1">Auxílios indenizatórios que não entram na base de FUNAFIN nem IRRF.</p>
+                </div>
+              </div>
+            ` : ''}
           </div>
 
-          <!-- COLUNA DIREITA: RESULTADOS (5 cols) -->
-          <div class="lg:col-span-5 p-4 sm:p-5 bg-slate-50/60 flex flex-col">
-            <!-- Abas Direita -->
-            <div class="flex gap-1.5 border-b border-slate-200 pb-3 mb-4">
+          <!-- COLUNA DIREITA: Resumo e Detalhamento -->
+          <div class="lg:col-span-5 p-4 sm:p-5 bg-slate-50/60">
+            <div class="flex gap-1 border-b border-slate-200 mb-4">
               ${rightTabs.map(t => `
-                <button type="button" onclick="setTab(${simId}, 'rightTab', '${t.id}')"
-                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
-                    sim.rightTab === t.id
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                  }">
+                <button type="button" onclick="setTab(${simId}, 'rightTab', '${t.id}')" class="${tabBtnClass(sim.rightTab === t.id)}">
                   ${t.label}
                 </button>
               `).join('')}
             </div>
 
             ${sim.rightTab === 'resumo' ? `
-              <div class="space-y-3 text-sm">
+              <div class="space-y-3">
                 <!-- Destaque Líquido -->
-                <div class="p-3.5 rounded-xl bg-gradient-to-r from-brand-700 to-cyan-700 text-white shadow-sm">
+                <div class="p-4 rounded-xl bg-gradient-to-br from-brand-700 to-brand-800 text-white shadow-sm">
                   <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <p class="text-xs uppercase tracking-wider text-brand-100 font-semibold">
-                        ${(sim.tercoFerias || sim.decimoTerceiro) ? 'Total Líquido (Mensal + Extras)' : 'Rendimento Líquido Mensal'}
-                      </p>
-                      <p class="text-2xl font-extrabold mt-0.5">${formatBRL(res.rendimentoLiquido)}</p>
-                    </div>
-                    <div class="text-right text-xs text-brand-100">
-                      <p>Bruto: <strong class="text-white">${formatBRL(res.rendimentoBruto)}</strong></p>
-                      <p>Descontos: <strong class="text-white">${formatBRL(res.totalDescontos)}</strong></p>
-                    </div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-brand-100">
+                      ${temFolhaExtra ? 'Total Líquido (Todas as Folhas)' : 'Rendimento Líquido'}
+                    </span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-brand-50">
+                      ${res.usouSimplificadoMensal ? 'IRRF Simplificado' : 'IRRF Deduções Legais'}
+                    </span>
                   </div>
-                  ${(sim.tercoFerias || sim.decimoTerceiro) ? `
-                    <div class="mt-2.5 pt-2 border-t border-white/20 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-brand-50">
-                      <span>Salário Mensal: <strong class="text-white">${formatBRL(res.liquidoMensal)}</strong></span>
-                      ${sim.tercoFerias ? `<span>1/3 Férias: <strong class="text-white">${formatBRL(res.feriasLiquido)}</strong></span>` : ''}
-                      ${sim.decimoTerceiro ? `<span>13º Salário: <strong class="text-white">${formatBRL(res.decimoLiquido)}</strong></span>` : ''}
+                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">${formatBRL(res.rendimentoLiquido)}</p>
+                  ${temFolhaExtra ? `
+                    <div class="mt-2.5 pt-2.5 border-t border-white/15 text-xs text-brand-100 space-y-1">
+                      <div class="flex justify-between">
+                        <span>Salário Mensal (Líquido):</span>
+                        <span class="font-semibold text-white">${formatBRL(res.liquidoMensal)}</span>
+                      </div>
+                      ${sim.tercoFerias ? `
+                        <div class="flex justify-between">
+                          <span>1/3 de Férias (Líquido):</span>
+                          <span class="font-semibold text-white">${formatBRL(res.feriasLiquido)}</span>
+                        </div>
+                      ` : ''}
+                      ${sim.decimoTerceiro ? `
+                        <div class="flex justify-between">
+                          <span>13º Salário (Líquido):</span>
+                          <span class="font-semibold text-white">${formatBRL(res.decimoLiquido)}</span>
+                        </div>
+                      ` : ''}
                     </div>
                   ` : ''}
                 </div>
 
-                <!-- Bloco 1: Folha Mensal (Salário) -->
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center text-sm font-bold text-slate-700">
-                    <span>Rendimentos</span>
-                    ${(sim.tercoFerias || sim.decimoTerceiro) ? `
-                      <span class="text-xs text-brand-800">Líquido: ${formatBRL(res.liquidoMensal)}</span>
-                    ` : ''}
+                <!-- Quadro Rendimentos -->
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-sm">
+                  <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                    <span class="text-sm font-bold text-slate-800">Rendimentos</span>
+                    ${temFolhaExtra ? `<span class="text-xs font-semibold text-brand-700">Líquido: ${formatBRL(res.liquidoMensal)}</span>` : ''}
                   </div>
-                  <div class="divide-y divide-slate-100">
-                    <div class="px-3.5 py-2 flex justify-between">
-                      <span class="text-slate-600">Vencimento Básico</span>
-                      <span class="font-semibold text-slate-800">${formatBRL(res.vencimentoBase)}</span>
-                    </div>
-                    <div class="px-3.5 py-2 flex justify-between">
-                      <span class="text-slate-600">Adicionais / Gratificações</span>
+                  <div class="flex justify-between text-xs sm:text-sm">
+                    <span class="text-slate-600">Vencimento básico</span>
+                    <span class="font-semibold text-slate-800">${formatBRL(res.vencimentoBase)}</span>
+                  </div>
+                  ${res.adicionaisMensais > 0 ? `
+                    <div class="flex justify-between text-xs sm:text-sm">
+                      <span class="text-slate-600">Adicionais e auxílios</span>
                       <span class="font-semibold text-emerald-700">${formatBRL(res.adicionaisMensais)}</span>
                     </div>
-                    <div class="px-3.5 py-2 flex justify-between bg-slate-50/70">
-                      <span class="font-semibold text-slate-700">Total Rendimentos (Mensal)</span>
-                      <span class="font-bold text-slate-900">${formatBRL(res.brutoMensal)}</span>
-                    </div>
+                  ` : ''}
+                  <div class="flex justify-between pt-1.5 border-t border-slate-100 text-sm font-bold">
+                    <span class="text-slate-800">Total Rendimentos (Mensal)</span>
+                    <span class="text-slate-900">${formatBRL(res.brutoMensal)}</span>
                   </div>
                 </div>
 
-                <!-- Bloco 1B: Descontos Mensais -->
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center text-sm font-bold text-slate-700">
-                    <span>Descontos</span>
+                <!-- Quadro Descontos -->
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-sm">
+                  <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                    <span class="text-sm font-bold text-slate-800">Descontos</span>
                   </div>
-                  <div class="divide-y divide-slate-100">
-                    <div class="px-3.5 py-2 flex justify-between">
-                      <span class="text-slate-600">Previdência (FUNAFIN 14%)</span>
-                      <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinMensal)}</span>
-                    </div>
-                    <div class="px-3.5 py-2 flex justify-between items-center gap-2">
-                      <div>
-                        <span class="text-slate-600">Imposto de Renda (IRRF 2026)</span>
-                        <span class="block text-[11px] text-slate-400">
-                          ${res.usouSimplificado ? 'Desconto Simplificado' : 'Deduções Legais'}${res.redutor2026 > 0 ? ' • Redutor 2026' : ''}
-                        </span>
-                      </div>
-                      <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfMensal)}</span>
-                    </div>
-                    <div class="px-3.5 py-2 flex justify-between">
+                  <div class="flex justify-between text-xs sm:text-sm">
+                    <span class="text-slate-600">Funafin (14%)</span>
+                    <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinMensal)}</span>
+                  </div>
+                  <div class="flex justify-between text-xs sm:text-sm">
+                    <span class="text-slate-600">
+                      IRRF (2026)
+                      ${res.redutor2026Mensal > 0 ? `<span class="text-[11px] text-emerald-700 font-medium">(Redutor: -${formatBRL(res.redutor2026Mensal)})</span>` : ''}
+                    </span>
+                    <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfMensal)}</span>
+                  </div>
+                  ${res.sintepe > 0 ? `
+                    <div class="flex justify-between text-xs sm:text-sm">
                       <span class="text-slate-600">SINTEPE (1%)</span>
                       <span class="font-semibold text-rose-700">- ${formatBRL(res.sintepe)}</span>
                     </div>
-                    <div class="px-3.5 py-2 flex justify-between">
-                      <span class="text-slate-600">Outros Descontos (SASSEPE + Outros)</span>
+                  ` : ''}
+                  ${res.outrosDescontosTotal > 0 ? `
+                    <div class="flex justify-between text-xs sm:text-sm">
+                      <span class="text-slate-600">SASSEPE / Outros descontos</span>
                       <span class="font-semibold text-rose-700">- ${formatBRL(res.outrosDescontosTotal)}</span>
                     </div>
-                    <div class="px-3.5 py-2 flex justify-between bg-slate-50/70">
-                      <span class="font-semibold text-slate-700">Total Descontos (Mensal)</span>
-                      <span class="font-bold text-rose-700">- ${formatBRL(res.descontosMensais)}</span>
-                    </div>
+                  ` : ''}
+                  <div class="flex justify-between pt-1.5 border-t border-slate-100 text-sm font-bold">
+                    <span class="text-slate-800">Total Descontos (Mensal)</span>
+                    <span class="text-rose-700">- ${formatBRL(res.descontosMensais)}</span>
                   </div>
                 </div>
 
-                <!-- Bases de Cálculo Mensais -->
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                  <div class="bg-white rounded-lg border border-slate-200 px-3 py-2 flex justify-between">
-                    <span class="text-slate-500">Base FUNAFIN:</span>
-                    <span class="font-semibold text-slate-700">${formatBRL(res.baseFunafin)}</span>
-                  </div>
-                  <div class="bg-white rounded-lg border border-slate-200 px-3 py-2 flex justify-between">
-                    <span class="text-slate-500">Base IRRF:</span>
-                    <span class="font-semibold text-slate-700">${formatBRL(res.baseIrrf)}</span>
-                  </div>
+                <!-- Destaque Rendimento Líquido Mensal -->
+                <div class="bg-brand-50 rounded-xl border border-brand-200 px-3.5 py-2.5 flex items-center justify-between">
+                  <span class="text-sm font-bold text-brand-900">Rendimento Líquido Mensal</span>
+                  <span class="text-base font-extrabold text-brand-800">${formatBRL(res.liquidoMensal)}</span>
                 </div>
 
-                <!-- Bloco 2: 1/3 de Férias (Cálculo Separado) -->
+                <!-- Quadro Férias (se marcado) -->
                 ${sim.tercoFerias ? `
-                  <div class="bg-white rounded-xl border border-amber-200 overflow-hidden">
-                    <div class="px-3.5 py-2 bg-amber-50 border-b border-amber-200 flex justify-between items-center text-xs font-bold text-amber-900">
-                      <span>Férias</span>
-                      <span>Líquido: ${formatBRL(res.feriasLiquido)}</span>
+                  <div class="bg-amber-50/50 rounded-xl border border-amber-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between pb-1.5 border-b border-amber-200/80">
+                      <span class="text-sm font-bold text-amber-950">Férias</span>
+                      <span class="text-xs font-bold text-amber-900">Líquido: ${formatBRL(res.feriasLiquido)}</span>
                     </div>
-                    <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-                      <div class="px-3.5 py-1.5 flex justify-between">
-                        <span class="text-slate-600">Bruto (1/3 de Férias)</span>
-                        <span class="font-semibold text-emerald-700">+ ${formatBRL(res.feriasBruto)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 flex justify-between">
-                        <span class="text-slate-600">FUNAFIN sobre 1/3 de Férias (14%)</span>
-                        <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinFerias)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 flex justify-between items-center gap-2">
-                        <div>
-                          <span class="text-slate-600">IRRF sobre 1/3 de Férias</span>
-                          <span class="block text-[11px] text-slate-400">
-                            ${res.irrfFerias > 0
-                              ? (res.usouSimplificadoFerias ? 'Desconto Simplificado' : 'Deduções Legais')
-                              : (res.redutor2026Ferias > 0 ? 'Isento — Redutor 2026' : 'Isento pela tabela')}
-                          </span>
-                        </div>
-                        <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfFerias)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 bg-slate-50/70 flex justify-between text-[11px] text-slate-500">
-                        <span>Base FUNAFIN: <strong class="text-slate-700">${formatBRL(res.baseFunafinFerias)}</strong></span>
-                        <span>Base IRRF: <strong class="text-slate-700">${formatBRL(res.baseIrrfFerias)}</strong></span>
-                      </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">1/3 de Férias (Bruto)</span>
+                      <span class="font-semibold text-slate-900">${formatBRL(res.feriasBruto)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">Funafin sobre Férias (14%)</span>
+                      <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinFerias)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">IRRF sobre Férias</span>
+                      <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfFerias)}</span>
                     </div>
                   </div>
                 ` : ''}
 
-                <!-- Bloco 3: 13º Salário (Folha Separada) -->
+                <!-- Quadro Folha Separada 13º Salário (se marcado) -->
                 ${sim.decimoTerceiro ? `
-                  <div class="bg-white rounded-xl border border-cyan-200 overflow-hidden">
-                    <div class="px-3.5 py-2 bg-cyan-50 border-b border-cyan-200 flex justify-between items-center text-xs font-bold text-cyan-900">
-                      <span>Folha Separada — 13º Salário</span>
-                      <span>Líquido: ${formatBRL(res.decimoLiquido)}</span>
+                  <div class="bg-cyan-50/50 rounded-xl border border-cyan-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between pb-1.5 border-b border-cyan-200/80">
+                      <span class="text-sm font-bold text-cyan-950">Folha Separada — 13º Salário</span>
+                      <span class="text-xs font-bold text-cyan-900">Líquido: ${formatBRL(res.decimoLiquido)}</span>
                     </div>
-                    <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-                      <div class="px-3.5 py-1.5 flex justify-between">
-                        <span class="text-slate-600">Bruto (13º Salário)</span>
-                        <span class="font-semibold text-emerald-700">+ ${formatBRL(res.decimoBruto)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 flex justify-between">
-                        <span class="text-slate-600">FUNAFIN sobre 13º Salário (14%)</span>
-                        <span class="font-semibold text-rose-700">- ${formatBRL(res.funafin13)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 flex justify-between items-center gap-2">
-                        <div>
-                          <span class="text-slate-600">IRRF sobre 13º Salário (Exclusivo)</span>
-                          <span class="block text-[11px] text-slate-400">
-                            ${res.irrf13 > 0
-                              ? (res.usouSimplificado13 ? 'Desconto Simplificado' : 'Deduções Legais')
-                              : (res.redutor2026_13 > 0 ? 'Isento — Redutor 2026' : 'Isento pela tabela')}
-                          </span>
-                        </div>
-                        <span class="font-semibold text-rose-700">- ${formatBRL(res.irrf13)}</span>
-                      </div>
-                      <div class="px-3.5 py-1.5 bg-slate-50/70 flex justify-between text-[11px] text-slate-500">
-                        <span>Base FUNAFIN: <strong class="text-slate-700">${formatBRL(res.baseFunafin13)}</strong></span>
-                        <span>Base IRRF: <strong class="text-slate-700">${formatBRL(res.baseIrrf13)}</strong></span>
-                      </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">13º Salário (Bruto)</span>
+                      <span class="font-semibold text-slate-900">${formatBRL(res.decimoBruto)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">Funafin sobre 13º (14%)</span>
+                      <span class="font-semibold text-rose-700">- ${formatBRL(res.funafin13)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-700">IRRF sobre 13º (Exclusivo)</span>
+                      <span class="font-semibold text-rose-700">- ${formatBRL(res.irrf13)}</span>
                     </div>
                   </div>
                 ` : ''}
+
+                <!-- Bases de Cálculo -->
+                <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-1 text-xs text-slate-600">
+                  <div class="flex justify-between">
+                    <span>Base FUNAFIN (Mensal):</span>
+                    <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafin)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>Base IRRF (Mensal):</span>
+                    <span class="font-semibold text-slate-800">${formatBRL(res.baseIrrfMensal)}</span>
+                  </div>
+                  ${sim.tercoFerias ? `
+                    <div class="flex justify-between pt-1 border-t border-slate-100">
+                      <span>Base FUNAFIN / IRRF (Férias):</span>
+                      <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafinFerias)} / ${formatBRL(res.baseIrrfFerias)}</span>
+                    </div>
+                  ` : ''}
+                  ${sim.decimoTerceiro ? `
+                    <div class="flex justify-between pt-1 border-t border-slate-100">
+                      <span>Base FUNAFIN / IRRF (13º):</span>
+                      <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafin13)} / ${formatBRL(res.baseIrrf13)}</span>
+                    </div>
+                  ` : ''}
+                </div>
               </div>
             ` : `
               <!-- Detalhamento separado por folha -->
               <div class="space-y-3">
                 <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                  <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700">
-                    Rendimentos
+                  <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
+                    Resumo dos Lançamentos
                   </div>
                   <table class="w-full text-xs sm:text-sm">
                     <tbody class="divide-y divide-slate-100">
@@ -1125,7 +1129,7 @@
                   </div>
                 ` : ''}
 
-                ${(sim.tercoFerias || sim.decimoTerceiro) ? `
+                ${temFolhaExtra ? `
                   <div class="px-3.5 py-2.5 rounded-xl bg-brand-700 text-white font-bold text-sm flex justify-between">
                     <span>Total Geral Líquido</span>
                     <span>${formatBRL(res.rendimentoLiquido)}</span>
@@ -1158,6 +1162,7 @@
       const anual1 = r1.liquidoMensal * 13.33;
       const anual2 = r2.liquidoMensal * 13.33;
       const diffAnual = anual2 - anual1;
+      const pctAnual = anual1 > 0 ? (diffAnual / anual1) * 100 : 0;
 
       const badgeColor = (val, invert = false) => {
         if (Math.abs(val) < 0.005) return 'text-slate-600 bg-slate-100';
@@ -1166,6 +1171,8 @@
       };
 
       const container = document.getElementById('comparison-container');
+      if (!container) return;
+
       container.innerHTML = `
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base sm:text-lg font-bold text-slate-800">Comparação (Simulação 2 vs Simulação 1)</h2>
@@ -1192,7 +1199,7 @@
             </div>
 
             <div class="p-4 rounded-xl border border-brand-200 bg-brand-50/50">
-              <p class="text-xs font-semibold text-brand-800 uppercase">Diferença no Líquido (Mês)</p>
+              <p class="text-xs font-semibold text-brand-800 uppercase">Diferença no Líquido</p>
               <p class="text-xl font-extrabold text-brand-900 mt-1">${formatSignedBRL(diffLiq)}</p>
               <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffLiq)}">
                 ${formatPct(pctLiq)}
@@ -1236,7 +1243,7 @@
                   <td class="px-4 py-2.5 text-right font-semibold">${formatPct(pctDesc)}</td>
                 </tr>
                 <tr class="bg-brand-50/40 font-bold">
-                  <td class="px-4 py-2.5 text-brand-900">Rendimento Líquido Mensal</td>
+                  <td class="px-4 py-2.5 text-brand-900">Rendimento Líquido</td>
                   <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r1.rendimentoLiquido)}</td>
                   <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r2.rendimentoLiquido)}</td>
                   <td class="px-4 py-2.5 text-right text-brand-800">${formatSignedBRL(diffLiq)}</td>
@@ -1247,7 +1254,7 @@
                   <td class="px-4 py-2.5 text-right">${formatBRL(anual1)}</td>
                   <td class="px-4 py-2.5 text-right">${formatBRL(anual2)}</td>
                   <td class="px-4 py-2.5 text-right font-semibold">${formatSignedBRL(diffAnual)}</td>
-                  <td class="px-4 py-2.5 text-right font-semibold">${formatPct(pctLiq)}</td>
+                  <td class="px-4 py-2.5 text-right font-semibold">${formatPct(pctAnual)}</td>
                 </tr>
               </tbody>
             </table>
