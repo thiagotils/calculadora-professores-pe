@@ -518,11 +518,11 @@
         escolaIntegralValor +
         gdaValor;
 
-      // 1/3 de Férias somado à folha mensal (isento de FUNAFIN; incide IRRF 2026 e SINTEPE)
+      // 1/3 de Férias somado à folha mensal (isento de FUNAFIN e SINTEPE; incide apenas IRRF 2026)
       const tercoFeriasPreview = baseRemuneracaoEventual / 3;
       const feriasBruto = sim.tercoFerias ? tercoFeriasPreview : 0;
 
-      // A) Folha Mensal (FUNAFIN incide apenas sobre o vencimento base; 1/3 de Férias entra na base do IRRF e SINTEPE)
+      // A) Folha Mensal (FUNAFIN e SINTEPE incidem apenas sobre o vencimento base; 1/3 de Férias entra apenas na base do IRRF)
       const basePrevidenciariaBruta = vencimentoBase;
       const baseFunafin = sim.limitarTetoRpc
         ? Math.min(basePrevidenciariaBruta, Math.max(0, Number(sim.tetoInss) || 0))
@@ -541,7 +541,7 @@
       const irrfMensalObj = calculateIRRF2026(remuneracaoOrdinariaTributavel, funafinMensal, sim.dependentes);
       const irrfMensal = irrfMensalObj.imposto;
 
-      const sintepe = sim.sintepe ? (vencimentoBase + feriasBruto) * 0.01 : 0;
+      const sintepe = sim.sintepe ? vencimentoBase * 0.01 : 0;
       const sassepe = Math.max(0, Number(sim.sassepe) || 0);
       const outrosDescontos = Math.max(0, Number(sim.outrosDescontos) || 0);
       const outrosDescontosTotal = sassepe + outrosDescontos;
@@ -771,7 +771,7 @@
                     <label class="${labelClass}">Filiação SINTEPE (1% sobre o vencimento base)</label>
                     <select class="${inputClass}" onchange="updateField(${simId}, 'sintepe', this.value === 'true')">
                       <option value="false" ${!sim.sintepe ? 'selected' : ''}>Não (R$ 0,00)</option>
-                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL((res.vencimentoBase + res.feriasBruto) * 0.01)})</option>
+                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL(res.vencimentoBase * 0.01)})</option>
                     </select>
                   </div>
                 </div>
@@ -892,7 +892,7 @@
                         ${sim.tercoFerias ? 'checked' : ''} onchange="updateField(${simId}, 'tercoFerias', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">1/3 de Férias</span>
-                        <p class="text-xs text-slate-500">Somado à folha mensal para cálculo do IRRF 2026 e SINTEPE (isento de FUNAFIN)</p>
+                        <p class="text-xs text-slate-500">Somado à folha mensal apenas para cálculo do IRRF 2026 (isento de FUNAFIN e SINTEPE)</p>
                       </div>
                     </div>
                     <span class="text-sm font-bold text-amber-800">${formatBRL(res.tercoFeriasPreview)}</span>
