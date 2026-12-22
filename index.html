@@ -269,6 +269,12 @@
       const is150 = cargaHoraria === '150';
       const base = [{ value: '0', label: 'Não (R$ 0,00)', amount: 0 }];
 
+      if (titulacao === 'lic') {
+        return [
+          ...base,
+          { value: 'licenciatura', label: `Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }
+        ];
+      }
       if (titulacao === 'esp') {
         return [
           ...base,
@@ -837,7 +843,7 @@
                     <select class="${inputClass}" ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? 'disabled' : ''} onchange="updateField(${simId}, 'edEspecial', this.value)">
                       ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                     </select>
-                    ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? `<p class="text-[11px] text-slate-500 mt-1">Disponível para Especialização, Mestrado ou Doutorado.</p>` : ''}
+                    ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? `<p class="text-[11px] text-slate-500 mt-1">Disponível para Licenciatura Plena, Especialização, Mestrado ou Doutorado.</p>` : ''}
                   </div>
 
                   <div>
@@ -1335,7 +1341,7 @@
           state[simId].gda = value;
         }
         if (state[simId].edEspecial !== '0') {
-          const edEspecialMap = { esp: 'especializacao', mes: 'mestrado', dou: 'doutorado' };
+          const edEspecialMap = { lic: 'licenciatura', esp: 'especializacao', mes: 'mestrado', dou: 'doutorado' };
           state[simId].edEspecial = edEspecialMap[value] || '0';
         }
       }
