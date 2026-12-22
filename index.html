@@ -509,8 +509,7 @@
         : { imposto: 0, baseUsada: 0, usouSimplificado: false, redutor2026: 0 };
       const irrfFerias = irrfFeriasObj.imposto;
       const feriasLiquido = feriasBruto - irrfFerias;
-
-      // C) 13º Salário (folha separada: incide FUNAFIN 14% e IRRF exclusivo na fonte)
+      // C) 13º Salário (folha separada: incide FUNAFIN 14%, IRRF exclusivo na fonte e SINTEPE se filiado)
       const decimoTerceiroPreview = baseRemuneracaoEventual;
       const decimoBruto = sim.decimoTerceiro ? decimoTerceiroPreview : 0;
       const baseFunafin13 = sim.decimoTerceiro ? baseFunafin : 0;
@@ -519,11 +518,12 @@
         ? calculateIRRF2026(decimoBruto, funafin13, sim.dependentes)
         : { imposto: 0, baseUsada: 0, usouSimplificado: false, redutor2026: 0 };
       const irrf13 = irrf13Obj.imposto;
-      const decimoLiquido = decimoBruto - funafin13 - irrf13;
+      const sintepe13 = (sim.decimoTerceiro && sim.sintepe) ? vencimentoBase * 0.01 : 0;
+      const decimoLiquido = decimoBruto - funafin13 - irrf13 - sintepe13;
 
       // Totais consolidados
       const rendimentoBruto = brutoMensal + feriasBruto + decimoBruto;
-      const totalDescontos = descontosMensais + irrfFerias + funafin13 + irrf13;
+      const totalDescontos = descontosMensais + irrfFerias + funafin13 + irrf13 + sintepe13;
       const rendimentoLiquido = liquidoMensal + feriasLiquido + decimoLiquido;
 
       // Itens de detalhamento — Folha Mensal
@@ -556,7 +556,8 @@
       const itens13 = sim.decimoTerceiro ? [
         { label: '13º Salário (Bruto)', tipo: 'P', valor: decimoBruto },
         { label: 'Funafin sobre 13º (14%)', tipo: 'D', valor: funafin13 },
-        { label: 'IRRF sobre 13º (Exclusivo)', tipo: 'D', valor: irrf13 }
+        { label: 'IRRF sobre 13º (Exclusivo)', tipo: 'D', valor: irrf13 },
+        ...(sintepe13 > 0 ? [{ label: 'SINTEPE sobre 13º (1%)', tipo: 'D', valor: sintepe13 }] : [])
       ] : [];
 
       return {
@@ -594,6 +595,7 @@
         baseFunafin13,
         funafin13,
         irrf13,
+        sintepe13,
         baseIrrf13: irrf13Obj.baseUsada,
         decimoLiquido,
         rendimentoBruto,
@@ -1096,6 +1098,12 @@
                       <span class="text-slate-700">IRRF sobre 13º (Exclusivo)</span>
                       <span class="font-semibold text-rose-700">- ${formatBRL(res.irrf13)}</span>
                     </div>
+                    ${res.sintepe13 > 0 ? `
+                      <div class="flex justify-between">
+                        <span class="text-slate-700">SINTEPE sobre 13º (1%)</span>
+                        <span class="font-semibold text-rose-700">- ${formatBRL(res.sintepe13)}</span>
+                      </div>
+                    ` : ''}
                   </div>
                 ` : ''}
 
