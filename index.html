@@ -265,38 +265,29 @@
       dou: 'Doutorado'
     };
 
-    function getEdEspecialOptions(cargaHoraria) {
-      const is150 = cargaHoraria === '150';
-      return [
-        { value: '0', label: 'Não (R$ 0,00)', amount: 0 },
-        { value: 'especializacao', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 },
-        { value: 'mestrado', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 },
-        { value: 'doutorado', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }
-      ];
-    }
-
-    function getGdaOptions(cargaHoraria, titulacao) {
+    function getEdEspecialOptions(cargaHoraria, titulacao) {
       const is150 = cargaHoraria === '150';
       const base = [{ value: '0', label: 'Não (R$ 0,00)', amount: 0 }];
-      const byTitulacao = {
-        mag: [
-          { value: 'mag', label: `Formação em Magistério (${is150 ? 'R$ 150,00' : 'R$ 250,00'})`, amount: is150 ? 150 : 250 },
-          { value: 'mag_esp', label: `Magistério com Especialização (${is150 ? 'R$ 180,00' : 'R$ 300,00'})`, amount: is150 ? 180 : 300 }
-        ],
-        lic: [
-          { value: 'lic', label: `Graduação em Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }
-        ],
-        esp: [
-          { value: 'esp', label: `Licenciatura Plena + Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }
-        ],
-        mes: [
-          { value: 'mes', label: `Licenciatura Plena + Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }
-        ],
-        dou: [
-          { value: 'dou', label: `Licenciatura Plena + Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }
-        ]
-      };
-      return base.concat(byTitulacao[titulacao] || []);
+
+      if (titulacao === 'esp') {
+        return [
+          ...base,
+          { value: 'especializacao', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }
+        ];
+      }
+      if (titulacao === 'mes') {
+        return [
+          ...base,
+          { value: 'mestrado', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }
+        ];
+      }
+      if (titulacao === 'dou') {
+        return [
+          ...base,
+          { value: 'doutorado', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }
+        ];
+      }
+      return base;
     }
 
     const APOIO_OPTIONS = [
@@ -304,6 +295,12 @@
       { value: '150', label: '150 h/a (R$ 450,00)', amount: 450 },
       { value: '200', label: '200 h/a (R$ 600,00)', amount: 600 }
     ];
+
+    const INTEGRAL_PRESETS = {
+      nao: 0,
+      semi: 1178.50,
+      integral: 2357.00
+    };
 
     function getGdaOptions(cargaHoraria, titulacao) {
       const is150 = cargaHoraria === '150';
@@ -343,12 +340,6 @@
       return base;
     }
 
-    const INTEGRAL_PRESETS = {
-      nao: 0,
-      semi: 1178.50,
-      integral: 2357.00
-    };
-
     // =========================================================================
     // 2. ESTADO DAS SIMULAÇÕES
     // =========================================================================
@@ -359,7 +350,6 @@
         titulacao: 'lic',
         classe: 'I',
         faixa: 'A',
-        quinquenios: 0,
         dependentes: 0,
         sintepe: false,
 
@@ -492,10 +482,8 @@
 
     function calculateSimulation(sim) {
       const vencimentoBase = getVencimentoBase(sim);
-      const quinqueniosQtd = Math.max(0, Math.min(7, Number(sim.quinquenios) || 0));
-      const quinquenioValor = vencimentoBase * (quinqueniosQtd * 0.05);
 
-      const edEspecialOpt = getEdEspecialOptions(sim.cargaHoraria).find(o => o.value === sim.edEspecial);
+      const edEspecialOpt = getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.edEspecial);
       const edEspecialValor = edEspecialOpt ? edEspecialOpt.amount : 0;
 
       const apoioOpt = APOIO_OPTIONS.find(o => o.value === sim.educadorApoio);
@@ -519,7 +507,7 @@
       const descontoTransporte = sim.auxilioTransporte ? vencimentoBase * 0.015 : 0;
 
       // A) Folha Mensal
-      const basePrevidenciariaBruta = vencimentoBase + quinquenioValor;
+      const basePrevidenciariaBruta = vencimentoBase;
       const baseFunafin = sim.limitarTetoRpc
         ? Math.min(basePrevidenciariaBruta, Math.max(0, Number(sim.tetoInss) || 0))
         : basePrevidenciariaBruta;
@@ -527,7 +515,6 @@
 
       const remuneracaoOrdinariaTributavel =
         vencimentoBase +
-        quinquenioValor +
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
@@ -543,7 +530,6 @@
       const outrosDescontosTotal = sassepe + outrosDescontos;
 
       const adicionaisMensais =
-        quinquenioValor +
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
@@ -559,7 +545,6 @@
       // B) 1/3 de Férias (cálculo separado, isento de FUNAFIN, incide apenas IRRF 2026)
       const baseRemuneracaoEventual =
         vencimentoBase +
-        quinquenioValor +
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
@@ -593,7 +578,6 @@
       const itensMensais = [
         { label: `Vencimento Base (${sim.cargaHoraria} h/a)`, tipo: 'P', valor: vencimentoBase }
       ];
-      if (quinquenioValor > 0) itensMensais.push({ label: `Quinquênios (${quinqueniosQtd}×5%)`, tipo: 'P', valor: quinquenioValor });
       if (edEspecialValor > 0) itensMensais.push({ label: 'Gratificação Educação Especial', tipo: 'P', valor: edEspecialValor });
       if (apoioValor > 0) itensMensais.push({ label: 'Gratificação Educador de Apoio', tipo: 'P', valor: apoioValor });
       if (escolaIntegralValor > 0) itensMensais.push({ label: 'Gratificação Escola Integral', tipo: 'P', valor: escolaIntegralValor });
@@ -625,7 +609,6 @@
 
       return {
         vencimentoBase,
-        quinquenioValor,
         edEspecialValor,
         apoioValor,
         escolaIntegralValor,
@@ -780,34 +763,22 @@
                   </div>
                 </div>
 
-                <!-- Linha 3: Quinquênios e Dependentes -->
+                <!-- Linha 3: Dependentes e Filiação SINTEPE -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="${labelClass}">Quinquênios (5% cada sobre base)</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'quinquenios', Number(this.value))">
-                      ${[0,1,2,3,4,5,6,7].map(q => `<option value="${q}" ${sim.quinquenios === q ? 'selected' : ''}>${q} quinquênio${q === 1 ? '' : 's'} (${q * 5}%)</option>`).join('')}
-                    </select>
-                  </div>
-
                   <div>
                     <label class="${labelClass}">Dependentes (IRRF — R$ 189,59/dep.)</label>
                     <input type="number" min="0" max="20" step="1" value="${sim.dependentes}"
                       class="${inputClass}" onchange="updateField(${simId}, 'dependentes', Math.max(0, Math.min(20, Number(this.value) || 0)))" />
                   </div>
-                </div>
 
-                <!-- Linha 4: Filiação SINTEPE -->
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/30 transition">
-                  <div class="flex items-center gap-2.5">
-                    <input type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
-                      ${sim.sintepe ? 'checked' : ''} onchange="updateField(${simId}, 'sintepe', this.checked)" />
-                    <div>
-                      <span class="text-sm font-semibold text-slate-800">Filiação SINTEPE (1% sobre o vencimento base)</span>
-                      <p class="text-xs text-slate-500">Mensalidade sindical descontada em folha.</p>
-                    </div>
+                  <div>
+                    <label class="${labelClass}">Filiação SINTEPE (1% sobre o vencimento base)</label>
+                    <select class="${inputClass}" onchange="updateField(${simId}, 'sintepe', this.value === 'true')">
+                      <option value="false" ${!sim.sintepe ? 'selected' : ''}>Não (R$ 0,00)</option>
+                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL(res.vencimentoBase * 0.01)})</option>
+                    </select>
                   </div>
-                  <span class="text-xs sm:text-sm font-bold text-rose-700">${sim.sintepe ? `- ${formatBRL(res.sintepe)}` : 'R$ 0,00'}</span>
-                </label>
+                </div>
               </div>
             ` : ''}
 
@@ -867,9 +838,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="${labelClass}">Gratificação de Educação Especial</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'edEspecial', this.value)">
-                      ${getEdEspecialOptions(sim.cargaHoraria).map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                    <select class="${inputClass}" ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? 'disabled' : ''} onchange="updateField(${simId}, 'edEspecial', this.value)">
+                      ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                     </select>
+                    ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? `<p class="text-[11px] text-slate-500 mt-1">Disponível para Especialização, Mestrado ou Doutorado.</p>` : ''}
                   </div>
 
                   <div>
@@ -950,7 +922,7 @@
                 <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
                   <p class="font-bold">Regime Próprio de Pernambuco — FUNAFIN</p>
                   <p class="text-xs text-brand-800 mt-1">
-                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base + Quinquênios).
+                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base).
                   </p>
                 </div>
 
@@ -1418,8 +1390,22 @@
 
     function updateField(simId, field, value) {
       state[simId][field] = value;
-      if (field === 'titulacao' && state[simId].gda !== '0') {
-        state[simId].gda = value;
+      if (field === 'titulacao') {
+        if (state[simId].gda !== '0') {
+          state[simId].gda = value;
+        }
+        if (state[simId].edEspecial !== '0') {
+          const edEspecialMap = { esp: 'especializacao', mes: 'mestrado', dou: 'doutorado' };
+          state[simId].edEspecial = edEspecialMap[value] || '0';
+        }
+      }
+      renderAll();
+    }
+
+    function updateIntegralTipo(simId, tipo) {
+      state[simId].escolaIntegralTipo = tipo;
+      if (tipo in INTEGRAL_PRESETS) {
+        state[simId].escolaIntegralValor = INTEGRAL_PRESETS[tipo];
       }
       renderAll();
     }
