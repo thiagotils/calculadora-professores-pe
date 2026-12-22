@@ -290,11 +290,15 @@
       return base;
     }
 
-    const APOIO_OPTIONS = [
-      { value: '0', label: 'Não (R$ 0,00)', amount: 0 },
-      { value: '150', label: '150 h/a (R$ 450,00)', amount: 450 },
-      { value: '200', label: '200 h/a (R$ 600,00)', amount: 600 }
-    ];
+    function getApoioOptions(cargaHoraria) {
+      const is150 = cargaHoraria === '150';
+      return [
+        { value: '0', label: 'Não (R$ 0,00)', amount: 0 },
+        is150
+          ? { value: '150', label: '150 h/a (R$ 450,00)', amount: 450 }
+          : { value: '200', label: '200 h/a (R$ 600,00)', amount: 600 }
+      ];
+    }
 
     const INTEGRAL_PRESETS = {
       nao: 0,
@@ -486,7 +490,7 @@
       const edEspecialOpt = getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.edEspecial);
       const edEspecialValor = edEspecialOpt ? edEspecialOpt.amount : 0;
 
-      const apoioOpt = APOIO_OPTIONS.find(o => o.value === sim.educadorApoio);
+      const apoioOpt = getApoioOptions(sim.cargaHoraria).find(o => o.value === sim.educadorApoio);
       const apoioValor = apoioOpt ? apoioOpt.amount : 0;
 
       const escolaIntegralValor = Math.max(0, Number(sim.escolaIntegralValor) || 0);
@@ -847,7 +851,7 @@
                   <div>
                     <label class="${labelClass}">Educador de Apoio</label>
                     <select class="${inputClass}" onchange="updateField(${simId}, 'educadorApoio', this.value)">
-                      ${APOIO_OPTIONS.map(o => `<option value="${o.value}" ${sim.educadorApoio === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                      ${getApoioOptions(sim.cargaHoraria).map(o => `<option value="${o.value}" ${sim.educadorApoio === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                     </select>
                   </div>
 
@@ -1399,13 +1403,8 @@
           state[simId].edEspecial = edEspecialMap[value] || '0';
         }
       }
-      renderAll();
-    }
-
-    function updateIntegralTipo(simId, tipo) {
-      state[simId].escolaIntegralTipo = tipo;
-      if (tipo in INTEGRAL_PRESETS) {
-        state[simId].escolaIntegralValor = INTEGRAL_PRESETS[tipo];
+      if (field === 'cargaHoraria' && state[simId].educadorApoio !== '0') {
+        state[simId].educadorApoio = value;
       }
       renderAll();
     }
