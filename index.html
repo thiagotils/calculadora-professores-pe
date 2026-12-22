@@ -510,7 +510,19 @@
         : 0;
       const descontoTransporte = sim.auxilioTransporte ? vencimentoBase * 0.015 : 0;
 
-      // A) Folha Mensal
+      // Base para parcelas eventuais (1/3 de Férias e 13º Salário)
+      const baseRemuneracaoEventual =
+        vencimentoBase +
+        edEspecialValor +
+        apoioValor +
+        escolaIntegralValor +
+        gdaValor;
+
+      // 1/3 de Férias somado à folha mensal (isento de FUNAFIN; incide IRRF 2026 e SINTEPE)
+      const tercoFeriasPreview = baseRemuneracaoEventual / 3;
+      const feriasBruto = sim.tercoFerias ? tercoFeriasPreview : 0;
+
+      // A) Folha Mensal (FUNAFIN incide apenas sobre o vencimento base; 1/3 de Férias entra na base do IRRF e SINTEPE)
       const basePrevidenciariaBruta = vencimentoBase;
       const baseFunafin = sim.limitarTetoRpc
         ? Math.min(basePrevidenciariaBruta, Math.max(0, Number(sim.tetoInss) || 0))
@@ -523,12 +535,13 @@
         apoioValor +
         escolaIntegralValor +
         gdaValor +
-        aulasExtrasValor;
+        aulasExtrasValor +
+        feriasBruto;
 
       const irrfMensalObj = calculateIRRF2026(remuneracaoOrdinariaTributavel, funafinMensal, sim.dependentes);
       const irrfMensal = irrfMensalObj.imposto;
 
-      const sintepe = sim.sintepe ? vencimentoBase * 0.01 : 0;
+      const sintepe = sim.sintepe ? (vencimentoBase + feriasBruto) * 0.01 : 0;
       const sassepe = Math.max(0, Number(sim.sassepe) || 0);
       const outrosDescontos = Math.max(0, Number(sim.outrosDescontos) || 0);
       const outrosDescontosTotal = sassepe + outrosDescontos;
@@ -539,6 +552,7 @@
         escolaIntegralValor +
         gdaValor +
         aulasExtrasValor +
+        feriasBruto +
         vrValor +
         outrosIsentos;
 
@@ -546,25 +560,12 @@
       const descontosMensais = funafinMensal + irrfMensal + sintepe + descontoTransporte + outrosDescontosTotal;
       const liquidoMensal = brutoMensal - descontosMensais;
 
-      // B) 1/3 de Férias (cálculo separado, isento de FUNAFIN, incide apenas IRRF 2026)
-      const baseRemuneracaoEventual =
-        vencimentoBase +
-        edEspecialValor +
-        apoioValor +
-        escolaIntegralValor +
-        gdaValor;
-
-      const tercoFeriasPreview = baseRemuneracaoEventual / 3;
-      const feriasBruto = sim.tercoFerias ? tercoFeriasPreview : 0;
-      const irrfFeriasObj = sim.tercoFerias
-        ? calculateIRRF2026(feriasBruto, 0, sim.dependentes)
-        : { imposto: 0, baseUsada: 0, usouSimplificado: false, redutor2026: 0 };
-      const irrfFerias = irrfFeriasObj.imposto;
-      const feriasLiquido = feriasBruto - irrfFerias;
-      // C) 13º Salário (folha separada: incide FUNAFIN 14%, IRRF exclusivo na fonte e SINTEPE se filiado)
+      // B) 13º Salário (folha separada: incide FUNAFIN 14%, IRRF exclusivo na fonte e SINTEPE se filiado)
       const decimoTerceiroPreview = baseRemuneracaoEventual;
       const decimoBruto = sim.decimoTerceiro ? decimoTerceiroPreview : 0;
-      const baseFunafin13 = sim.decimoTerceiro ? baseFunafin : 0;
+      const baseFunafin13 = sim.decimoTerceiro
+        ? (sim.limitarTetoRpc ? Math.min(vencimentoBase, Math.max(0, Number(sim.tetoInss) || 0)) : vencimentoBase)
+        : 0;
       const funafin13 = sim.decimoTerceiro ? baseFunafin13 * 0.14 : 0;
       const irrf13Obj = sim.decimoTerceiro
         ? calculateIRRF2026(decimoBruto, funafin13, sim.dependentes)
@@ -574,9 +575,9 @@
       const decimoLiquido = decimoBruto - funafin13 - irrf13 - sintepe13;
 
       // Totais consolidados
-      const rendimentoBruto = brutoMensal + feriasBruto + decimoBruto;
-      const totalDescontos = descontosMensais + irrfFerias + funafin13 + irrf13 + sintepe13;
-      const rendimentoLiquido = liquidoMensal + feriasLiquido + decimoLiquido;
+      const rendimentoBruto = brutoMensal + decimoBruto;
+      const totalDescontos = descontosMensais + funafin13 + irrf13 + sintepe13;
+      const rendimentoLiquido = liquidoMensal + decimoLiquido;
 
       // Itens de detalhamento — Folha Mensal
       const itensMensais = [
@@ -587,6 +588,7 @@
       if (escolaIntegralValor > 0) itensMensais.push({ label: 'Gratificação Escola Integral', tipo: 'P', valor: escolaIntegralValor });
       if (gdaValor > 0) itensMensais.push({ label: 'Difícil Acesso — GDA', tipo: 'P', valor: gdaValor });
       if (aulasExtrasValor > 0) itensMensais.push({ label: `Aulas Extras (${sim.aulasExtras} h/a)`, tipo: 'P', valor: aulasExtrasValor });
+      if (feriasBruto > 0) itensMensais.push({ label: '1/3 de Férias', tipo: 'P', valor: feriasBruto });
       if (vrValor > 0) itensMensais.push({ label: 'Vale-Refeição', tipo: 'P', valor: vrValor });
       if (outrosIsentos > 0) itensMensais.push({ label: 'Outros Rendimentos Isentos', tipo: 'P', valor: outrosIsentos });
 
@@ -596,12 +598,6 @@
       if (descontoTransporte > 0) itensMensais.push({ label: 'Auxílio-Transporte (1,5%)', tipo: 'D', valor: descontoTransporte });
       if (sassepe > 0) itensMensais.push({ label: 'SASSEPE', tipo: 'D', valor: sassepe });
       if (outrosDescontos > 0) itensMensais.push({ label: 'Outros Descontos / Consignados', tipo: 'D', valor: outrosDescontos });
-
-      // Itens de detalhamento — Férias
-      const itensFerias = sim.tercoFerias ? [
-        { label: '1/3 de Férias (Bruto)', tipo: 'P', valor: feriasBruto },
-        { label: 'IRRF sobre Férias', tipo: 'D', valor: irrfFerias }
-      ] : [];
 
       // Itens de detalhamento — 13º Salário
       const itens13 = sim.decimoTerceiro ? [
@@ -637,9 +633,6 @@
         liquidoMensal,
         tercoFeriasPreview,
         feriasBruto,
-        irrfFerias,
-        baseIrrfFerias: irrfFeriasObj.baseUsada,
-        feriasLiquido,
         decimoTerceiroPreview,
         decimoBruto,
         baseFunafin13,
@@ -652,7 +645,6 @@
         totalDescontos,
         rendimentoLiquido,
         itensMensais,
-        itensFerias,
         itens13
       };
     }
@@ -666,7 +658,7 @@
       const container = document.getElementById(`sim${simId}-container`);
       if (!container) return;
 
-      const temFolhaExtra = sim.tercoFerias || sim.decimoTerceiro;
+      const temFolhaExtra = sim.decimoTerceiro;
       const isMag = sim.titulacao === 'mag';
 
       const leftTabs = [
@@ -779,7 +771,7 @@
                     <label class="${labelClass}">Filiação SINTEPE (1% sobre o vencimento base)</label>
                     <select class="${inputClass}" onchange="updateField(${simId}, 'sintepe', this.value === 'true')">
                       <option value="false" ${!sim.sintepe ? 'selected' : ''}>Não (R$ 0,00)</option>
-                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL(res.vencimentoBase * 0.01)})</option>
+                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL((res.vencimentoBase + res.feriasBruto) * 0.01)})</option>
                     </select>
                   </div>
                 </div>
@@ -892,7 +884,7 @@
 
                 <!-- Parcelas Eventuais: 1/3 de Férias e 13º Salário -->
                 <div class="pt-2 border-t border-slate-200 space-y-2.5">
-                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Parcelas Eventuais (Folhas / Cálculos Separados)</p>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Parcelas Eventuais</p>
 
                   <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-amber-200/80 bg-amber-50/40 cursor-pointer hover:bg-amber-50 transition">
                     <div class="flex items-center gap-2.5">
@@ -900,7 +892,7 @@
                         ${sim.tercoFerias ? 'checked' : ''} onchange="updateField(${simId}, 'tercoFerias', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">1/3 de Férias</span>
-                        <p class="text-xs text-slate-500">Cálculo separado do salário (isento de FUNAFIN; incide apenas IRRF 2026)</p>
+                        <p class="text-xs text-slate-500">Somado à folha mensal para cálculo do IRRF 2026 e SINTEPE (isento de FUNAFIN)</p>
                       </div>
                     </div>
                     <span class="text-sm font-bold text-amber-800">${formatBRL(res.tercoFeriasPreview)}</span>
@@ -926,7 +918,7 @@
                 <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
                   <p class="font-bold">Regime Próprio de Pernambuco — FUNAFIN</p>
                   <p class="text-xs text-brand-800 mt-1">
-                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base).
+                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base — não incide sobre 1/3 de Férias).
                   </p>
                 </div>
 
@@ -1011,12 +1003,6 @@
                         <span>Salário Mensal (Líquido):</span>
                         <span class="font-semibold text-white">${formatBRL(res.liquidoMensal)}</span>
                       </div>
-                      ${sim.tercoFerias ? `
-                        <div class="flex justify-between">
-                          <span>1/3 de Férias (Líquido):</span>
-                          <span class="font-semibold text-white">${formatBRL(res.feriasLiquido)}</span>
-                        </div>
-                      ` : ''}
                       ${sim.decimoTerceiro ? `
                         <div class="flex justify-between">
                           <span>13º Salário (Líquido):</span>
@@ -1095,24 +1081,6 @@
                   <span class="text-base font-extrabold text-brand-800">${formatBRL(res.liquidoMensal)}</span>
                 </div>
 
-                <!-- Quadro Férias (se marcado) -->
-                ${sim.tercoFerias ? `
-                  <div class="bg-amber-50/50 rounded-xl border border-amber-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
-                    <div class="flex items-center justify-between pb-1.5 border-b border-amber-200/80">
-                      <span class="text-sm font-bold text-amber-950">Férias</span>
-                      <span class="text-xs font-bold text-amber-900">Líquido: ${formatBRL(res.feriasLiquido)}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-slate-700">1/3 de Férias (Bruto)</span>
-                      <span class="font-semibold text-slate-900">${formatBRL(res.feriasBruto)}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-slate-700">IRRF sobre Férias</span>
-                      <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfFerias)}</span>
-                    </div>
-                  </div>
-                ` : ''}
-
                 <!-- Quadro Folha Separada 13º Salário (se marcado) -->
                 ${sim.decimoTerceiro ? `
                   <div class="bg-cyan-50/50 rounded-xl border border-cyan-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
@@ -1151,12 +1119,6 @@
                     <span>Base IRRF (Mensal):</span>
                     <span class="font-semibold text-slate-800">${formatBRL(res.baseIrrfMensal)}</span>
                   </div>
-                  ${sim.tercoFerias ? `
-                    <div class="flex justify-between pt-1 border-t border-slate-100">
-                      <span>Base IRRF (Férias — Isento FUNAFIN):</span>
-                      <span class="font-semibold text-slate-800">${formatBRL(res.baseIrrfFerias)}</span>
-                    </div>
-                  ` : ''}
                   ${sim.decimoTerceiro ? `
                     <div class="flex justify-between pt-1 border-t border-slate-100">
                       <span>Base FUNAFIN / IRRF (13º):</span>
@@ -1191,32 +1153,6 @@
                     </tfoot>
                   </table>
                 </div>
-
-                ${sim.tercoFerias ? `
-                  <div class="bg-white rounded-xl border border-amber-200 overflow-hidden">
-                    <div class="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-xs font-bold text-amber-900">
-                      Férias
-                    </div>
-                    <table class="w-full text-xs sm:text-sm">
-                      <tbody class="divide-y divide-slate-100">
-                        ${res.itensFerias.map(item => `
-                          <tr>
-                            <td class="px-3.5 py-2 text-slate-700">${item.label}</td>
-                            <td class="px-3.5 py-2 text-right font-semibold ${item.tipo === 'P' ? 'text-emerald-700' : 'text-rose-700'}">
-                              ${item.tipo === 'P' ? '+' : '-'} ${formatBRL(item.valor)}
-                            </td>
-                          </tr>
-                        `).join('')}
-                      </tbody>
-                      <tfoot class="bg-amber-50/60 border-t border-amber-200 font-bold">
-                        <tr>
-                          <td class="px-3.5 py-2 text-amber-950">Líquido (1/3 de Férias)</td>
-                          <td class="px-3.5 py-2 text-right text-amber-900">${formatBRL(res.feriasLiquido)}</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                ` : ''}
 
                 ${sim.decimoTerceiro ? `
                   <div class="bg-white rounded-xl border border-cyan-200 overflow-hidden">
