@@ -89,6 +89,14 @@
         </svg>
         Inverter
       </button>
+
+      <button type="button" id="btn-dois-vinculos" onclick="toggleDoisVinculos()" aria-pressed="false"
+        class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-slate-700 font-semibold text-sm border border-slate-300 shadow-sm transition active:scale-95">
+        <span id="track-dois-vinculos" class="relative inline-flex h-5 w-9 items-center rounded-full bg-slate-300 transition-colors">
+          <span id="thumb-dois-vinculos" class="inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+        </span>
+        <span>2 Vínculos</span>
+      </button>
     </div>
 
     <!-- Simulação 2 -->
@@ -393,6 +401,8 @@
       2: createDefaultSim('2026')
     };
 
+    let doisVinculos = false;
+
     // =========================================================================
     // 3. UTILITÁRIOS DE FORMATAÇÃO E FEEDBACK
     // =========================================================================
@@ -500,6 +510,7 @@
       const apoioValor = apoioOpt ? apoioOpt.amount : 0;
 
       const escolaIntegralValor = Math.max(0, Number(sim.escolaIntegralValor) || 0);
+
       const gdaOpt = getGdaOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.gda);
       const gdaValor = gdaOpt ? gdaOpt.amount : 0;
 
@@ -516,7 +527,7 @@
         : 0;
       const descontoTransporte = sim.auxilioTransporte ? vencimentoBase * 0.015 : 0;
 
-      // Base para parcelas eventuais (1/3 de Férias e 13º Salário)
+      // Base das parcelas eventuais (1/3 de Férias e 13º Salário)
       const baseRemuneracaoEventual =
         vencimentoBase +
         edEspecialValor +
@@ -524,11 +535,11 @@
         escolaIntegralValor +
         gdaValor;
 
-      // 1/3 de Férias somado à folha mensal (isento de FUNAFIN e SINTEPE; incide apenas IRRF 2026)
+      // 1/3 de Férias (somado à folha mensal apenas para IRRF; isento de FUNAFIN e SINTEPE)
       const tercoFeriasPreview = baseRemuneracaoEventual / 3;
       const feriasBruto = sim.tercoFerias ? tercoFeriasPreview : 0;
 
-      // A) Folha Mensal (FUNAFIN e SINTEPE incidem apenas sobre o vencimento base; 1/3 de Férias entra apenas na base do IRRF)
+      // A) Folha Mensal
       const basePrevidenciariaBruta = vencimentoBase;
       const baseFunafin = sim.limitarTetoRpc
         ? Math.min(basePrevidenciariaBruta, Math.max(0, Number(sim.tetoInss) || 0))
@@ -558,9 +569,9 @@
         escolaIntegralValor +
         gdaValor +
         aulasExtrasValor +
-        feriasBruto +
         vrValor +
-        outrosIsentos;
+        outrosIsentos +
+        feriasBruto;
 
       const brutoMensal = vencimentoBase + adicionaisMensais;
       const descontosMensais = funafinMensal + irrfMensal + sintepe + descontoTransporte + outrosDescontosTotal;
@@ -569,9 +580,7 @@
       // B) 13º Salário (folha separada: incide FUNAFIN 14%, IRRF exclusivo na fonte e SINTEPE se filiado)
       const decimoTerceiroPreview = baseRemuneracaoEventual;
       const decimoBruto = sim.decimoTerceiro ? decimoTerceiroPreview : 0;
-      const baseFunafin13 = sim.decimoTerceiro
-        ? (sim.limitarTetoRpc ? Math.min(vencimentoBase, Math.max(0, Number(sim.tetoInss) || 0)) : vencimentoBase)
-        : 0;
+      const baseFunafin13 = sim.decimoTerceiro ? baseFunafin : 0;
       const funafin13 = sim.decimoTerceiro ? baseFunafin13 * 0.14 : 0;
       const irrf13Obj = sim.decimoTerceiro
         ? calculateIRRF2026(decimoBruto, funafin13, sim.dependentes)
@@ -1200,11 +1209,137 @@
     }
 
     // =========================================================================
-    // 6. RENDERIZAÇÃO DA COMPARAÇÃO (SIMULAÇÃO 2 vs SIMULAÇÃO 1)
+    // 6. RENDERIZAÇÃO DA COMPARAÇÃO OU SOMA (2 VÍNCULOS)
     // =========================================================================
     function renderComparison() {
       const r1 = calculateSimulation(state[1]);
       const r2 = calculateSimulation(state[2]);
+
+      const container = document.getElementById('comparison-container');
+      if (!container) return;
+
+      // Projeção anual considerando 12 meses + 13º + 1/3 de férias (13,33) sobre o líquido mensal ordinário
+      const anual1 = r1.liquidoMensal * 13.33;
+      const anual2 = r2.liquidoMensal * 13.33;
+
+      if (doisVinculos) {
+        const somaBruto = r1.rendimentoBruto + r2.rendimentoBruto;
+        const somaDesc = r1.totalDescontos + r2.totalDescontos;
+        const somaLiq = r1.rendimentoLiquido + r2.rendimentoLiquido;
+        const somaAnual = anual1 + anual2;
+
+        const funafin1 = r1.funafinMensal + r1.funafin13;
+        const funafin2 = r2.funafinMensal + r2.funafin13;
+        const somaFunafin = funafin1 + funafin2;
+
+        const irrf1 = r1.irrfMensal + r1.irrf13;
+        const irrf2 = r2.irrfMensal + r2.irrf13;
+        const somaIrrf = irrf1 + irrf2;
+
+        container.innerHTML = `
+          <div class="bg-brand-50/70 border-b border-brand-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-700 text-white">2 Vínculos</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">Soma das Simulações (Vínculo 1 + Vínculo 2)</h2>
+            </div>
+            <span class="text-xs text-slate-600">Consolidado das duas matrículas e projeção anual (×13,33)</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-5">
+            <!-- Cards de Destaque -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Rendimento Bruto Total</p>
+                <p class="text-xl font-bold text-slate-900 mt-1">${formatBRL(somaBruto)}</p>
+                <span class="inline-block mt-1.5 text-xs text-slate-500 font-medium">
+                  Soma dos 2 vínculos
+                </span>
+              </div>
+
+              <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Total de Descontos</p>
+                <p class="text-xl font-bold text-rose-700 mt-1">- ${formatBRL(somaDesc)}</p>
+                <span class="inline-block mt-1.5 text-xs text-slate-500 font-medium">
+                  FUNAFIN, IRRF e outros
+                </span>
+              </div>
+
+              <div class="p-4 rounded-xl border border-brand-200 bg-brand-50/50">
+                <p class="text-xs font-semibold text-brand-800 uppercase">Rendimento Líquido Total</p>
+                <p class="text-xl font-extrabold text-brand-900 mt-1">${formatBRL(somaLiq)}</p>
+                <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold text-brand-800 bg-brand-100">
+                  Total a receber (2 vínculos)
+                </span>
+              </div>
+
+              <div class="p-4 rounded-xl border border-cyan-200 bg-cyan-50/50">
+                <p class="text-xs font-semibold text-cyan-900 uppercase">Projeção Anual Líquida (×13,33)</p>
+                <p class="text-xl font-extrabold text-cyan-950 mt-1">${formatBRL(somaAnual)}</p>
+                <span class="inline-block mt-1.5 text-xs text-cyan-800 font-medium">
+                  12 meses + 13º + 1/3 férias
+                </span>
+              </div>
+            </div>
+
+            <!-- Tabela Consolidada -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="px-4 py-2.5 font-semibold">Indicador</th>
+                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 1 (Sim. 1)</th>
+                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 2 (Sim. 2)</th>
+                    <th class="px-4 py-2.5 font-semibold text-right">Total (2 Vínculos)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">Rendimento Bruto</td>
+                    <td class="px-4 py-2.5 text-right">${formatBRL(r1.rendimentoBruto)}</td>
+                    <td class="px-4 py-2.5 text-right">${formatBRL(r2.rendimentoBruto)}</td>
+                    <td class="px-4 py-2.5 text-right font-bold text-slate-900">${formatBRL(somaBruto)}</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">FUNAFIN (14%)</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(funafin1)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(funafin2)}</td>
+                    <td class="px-4 py-2.5 text-right font-semibold text-rose-700">- ${formatBRL(somaFunafin)}</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">IRRF (Retido na Fonte)</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(irrf1)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(irrf2)}</td>
+                    <td class="px-4 py-2.5 text-right font-semibold text-rose-700">- ${formatBRL(somaIrrf)}</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">Total de Descontos</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(r1.totalDescontos)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(r2.totalDescontos)}</td>
+                    <td class="px-4 py-2.5 text-right font-bold text-rose-700">- ${formatBRL(somaDesc)}</td>
+                  </tr>
+                  <tr class="bg-brand-50/40 font-bold">
+                    <td class="px-4 py-2.5 text-brand-900">Rendimento Líquido</td>
+                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r1.rendimentoLiquido)}</td>
+                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r2.rendimentoLiquido)}</td>
+                    <td class="px-4 py-2.5 text-right text-brand-800">${formatBRL(somaLiq)}</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">Projeção Anual Líquida (×13,33)</td>
+                    <td class="px-4 py-2.5 text-right">${formatBRL(anual1)}</td>
+                    <td class="px-4 py-2.5 text-right">${formatBRL(anual2)}</td>
+                    <td class="px-4 py-2.5 text-right font-bold text-slate-900">${formatBRL(somaAnual)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="text-xs text-slate-500">
+              <strong>Observação:</strong> Os valores acima somam os dois contracheques individuais. Na Declaração de Ajuste Anual do IRPF, a Receita Federal soma as rendas tributáveis dos dois vínculos, podendo haver ajuste de imposto.
+            </p>
+          </div>
+        `;
+        return;
+      }
 
       const diffBruto = r2.rendimentoBruto - r1.rendimentoBruto;
       const pctBruto = r1.rendimentoBruto > 0 ? (diffBruto / r1.rendimentoBruto) * 100 : 0;
@@ -1215,9 +1350,6 @@
       const diffLiq = r2.rendimentoLiquido - r1.rendimentoLiquido;
       const pctLiq = r1.rendimentoLiquido > 0 ? (diffLiq / r1.rendimentoLiquido) * 100 : 0;
 
-      // Projeção anual considerando 12 meses + 13º + 1/3 de férias (13,33) sobre o líquido mensal ordinário
-      const anual1 = r1.liquidoMensal * 13.33;
-      const anual2 = r2.liquidoMensal * 13.33;
       const diffAnual = anual2 - anual1;
       const pctAnual = anual1 > 0 ? (diffAnual / anual1) * 100 : 0;
 
@@ -1226,9 +1358,6 @@
         const positive = invert ? val < 0 : val > 0;
         return positive ? 'text-emerald-800 bg-emerald-100' : 'text-rose-800 bg-rose-100';
       };
-
-      const container = document.getElementById('comparison-container');
-      if (!container) return;
 
       container.innerHTML = `
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -1351,6 +1480,14 @@
       renderAll();
     }
 
+    function updateIntegralTipo(simId, tipo) {
+      state[simId].escolaIntegralTipo = tipo;
+      if (tipo in INTEGRAL_PRESETS) {
+        state[simId].escolaIntegralValor = INTEGRAL_PRESETS[tipo];
+      }
+      renderAll();
+    }
+
     function updateIntegralValor(simId, rawVal) {
       const val = Math.max(0, Number(rawVal) || 0);
       state[simId].escolaIntegralValor = val;
@@ -1377,8 +1514,40 @@
       showToast('Simulação 1 e Simulação 2 invertidas.');
     }
 
+    function updateDoisVinculosButton() {
+      const btn = document.getElementById('btn-dois-vinculos');
+      const track = document.getElementById('track-dois-vinculos');
+      const thumb = document.getElementById('thumb-dois-vinculos');
+      if (!btn || !track || !thumb) return;
+
+      btn.setAttribute('aria-pressed', String(doisVinculos));
+      if (doisVinculos) {
+        btn.className = 'inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 font-semibold text-sm border border-brand-500 shadow-sm transition active:scale-95';
+        track.className = 'relative inline-flex h-5 w-9 items-center rounded-full bg-brand-600 transition-colors';
+        thumb.className = 'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform translate-x-4';
+      } else {
+        btn.className = 'inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-slate-700 font-semibold text-sm border border-slate-300 shadow-sm transition active:scale-95';
+        track.className = 'relative inline-flex h-5 w-9 items-center rounded-full bg-slate-300 transition-colors';
+        thumb.className = 'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform translate-x-1';
+      }
+    }
+
+    function toggleDoisVinculos() {
+      doisVinculos = !doisVinculos;
+      updateDoisVinculosButton();
+      renderComparison();
+      showToast(
+        doisVinculos
+          ? 'Modo 2 Vínculos ativado: exibindo a soma das duas simulações.'
+          : 'Modo Comparação ativado: comparando Simulação 2 vs Simulação 1.'
+      );
+    }
+
     // Inicialização
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      updateDoisVinculosButton();
+      renderAll();
+    });
   </script>
 </body>
 </html>
