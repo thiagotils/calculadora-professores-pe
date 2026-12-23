@@ -47,12 +47,12 @@
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Calculadora Salarial — Professores de Pernambuco (SEE-PE)</h1>
         </div>
         <p class="text-brand-100/90 text-xs sm:text-sm mt-1">
-          Vigências: <strong>Junho/2025</strong>, <strong>Janeiro/2026</strong> e <strong>Junho/2026 (PLC 3933/2026)</strong> • FUNAFIN 14% • IRRF 2026 (Lei nº 15.270/2025)
+          Efetivos (FUNAFIN/FUNAPREV 14%) &amp; CTDs (INSS 2026) • IRRF 2026 (Lei nº 15.270/2025) • Rateio 2 Vínculos
         </p>
       </div>
       <div class="flex items-center gap-2 text-xs">
         <span class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 font-medium">
-          Carreira: Magistério Estadual PE
+          Carreira: Magistério &amp; CTD SEE-PE
         </span>
       </div>
     </div>
@@ -102,7 +102,7 @@
     <!-- Simulação 2 -->
     <section id="sim2-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"></section>
 
-    <!-- Seção de Comparação -->
+    <!-- Seção de Comparação / 2 Vínculos -->
     <section id="comparison-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"></section>
 
   </main>
@@ -122,7 +122,7 @@
 
   <script>
     // =========================================================================
-    // 1. TABELAS EXATAS DE VENCIMENTO BASE (SEE-PE)
+    // 1. TABELAS EXATAS DE VENCIMENTO BASE (SEE-PE) E PRESETS CTD
     // =========================================================================
     const SALARY_TABLES = {
       '2025': {
@@ -259,6 +259,13 @@
       }
     };
 
+    const CTD_PRESETS = {
+      t51_150:     { label: 'Técnico / Intérprete (Tab. 1CTDEDU — Faixa T51 / 150 h/a)', valor: 4072.47, carga: '150' },
+      edital_150:  { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 150 h/a)', valor: 3847.97, carga: '150' },
+      edital_200:  { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 200 h/a)', valor: 5130.63, carga: '200' },
+      personalizado: { label: 'Outro valor (Personalizado)', valor: null, carga: null }
+    };
+
     const VIGENCIA_LABELS = {
       '2026': 'Junho 2026 (PLC 3933/2026)',
       '2026_retro': 'Janeiro 2026 (PLC 3933/2026)',
@@ -278,28 +285,16 @@
       const base = [{ value: '0', label: 'Não (R$ 0,00)', amount: 0 }];
 
       if (titulacao === 'lic') {
-        return [
-          ...base,
-          { value: 'licenciatura', label: `Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }
-        ];
+        return [...base, { value: 'licenciatura', label: `Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }];
       }
       if (titulacao === 'esp') {
-        return [
-          ...base,
-          { value: 'especializacao', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }
-        ];
+        return [...base, { value: 'especializacao', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }];
       }
       if (titulacao === 'mes') {
-        return [
-          ...base,
-          { value: 'mestrado', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }
-        ];
+        return [...base, { value: 'mestrado', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }];
       }
       if (titulacao === 'dou') {
-        return [
-          ...base,
-          { value: 'doutorado', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }
-        ];
+        return [...base, { value: 'doutorado', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }];
       }
       return base;
     }
@@ -332,28 +327,16 @@
         ];
       }
       if (titulacao === 'lic') {
-        return [
-          ...base,
-          { value: 'lic', label: `Graduação em Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }
-        ];
+        return [...base, { value: 'lic', label: `Graduação em Licenciatura Plena (${is150 ? 'R$ 220,00' : 'R$ 350,00'})`, amount: is150 ? 220 : 350 }];
       }
       if (titulacao === 'esp') {
-        return [
-          ...base,
-          { value: 'esp', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }
-        ];
+        return [...base, { value: 'esp', label: `Especialização (${is150 ? 'R$ 250,00' : 'R$ 450,00'})`, amount: is150 ? 250 : 450 }];
       }
       if (titulacao === 'mes') {
-        return [
-          ...base,
-          { value: 'mes', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }
-        ];
+        return [...base, { value: 'mes', label: `Mestrado (${is150 ? 'R$ 270,00' : 'R$ 500,00'})`, amount: is150 ? 270 : 500 }];
       }
       if (titulacao === 'dou') {
-        return [
-          ...base,
-          { value: 'dou', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }
-        ];
+        return [...base, { value: 'dou', label: `Doutorado (${is150 ? 'R$ 350,00' : 'R$ 550,00'})`, amount: is150 ? 350 : 550 }];
       }
       return base;
     }
@@ -361,13 +344,16 @@
     // =========================================================================
     // 2. ESTADO DAS SIMULAÇÕES
     // =========================================================================
-    function createDefaultSim(vigencia = '2026') {
+    function createDefaultSim(vigencia = '2026', regime = 'efetivo') {
       return {
+        regime, // 'efetivo' | 'ctd'
         vigencia,
         cargaHoraria: '200',
         titulacao: 'lic',
         classe: 'I',
         faixa: 'A',
+        ctdPreset: 't51_150',
+        ctdValorBase: 4072.47,
         dependentes: 0,
         sintepe: false,
 
@@ -397,15 +383,20 @@
     }
 
     const state = {
-      1: createDefaultSim('2026'),
-      2: createDefaultSim('2026')
+      1: createDefaultSim('2026', 'efetivo'),
+      2: createDefaultSim('2026', 'efetivo')
     };
 
     let doisVinculos = false;
+    let unificarIrrfMesmoCnpj = true;
 
     // =========================================================================
     // 3. UTILITÁRIOS DE FORMATAÇÃO E FEEDBACK
     // =========================================================================
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
     function formatBRL(val) {
       const n = Number(val) || 0;
       return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -435,18 +426,46 @@
       toastTimer = setTimeout(() => {
         el.classList.add('hidden');
         el.classList.remove('flex');
-      }, 2600);
+      }, 2800);
     }
 
     // =========================================================================
-    // 4. MOTOR DE CÁLCULO (SEE-PE + FUNAFIN + IRRF 2026)
+    // 4. MOTOR DE CÁLCULO (FUNAFIN + INSS 2026 + IRRF 2026 + RATEIO 2 VINCS)
     // =========================================================================
     function getVencimentoBase(sim) {
+      if (sim.regime === 'ctd') {
+        return Math.max(0, Number(sim.ctdValorBase) || 0);
+      }
       const table = SALARY_TABLES[sim.vigencia]?.[sim.cargaHoraria];
       if (!table) return 0;
       if (sim.titulacao === 'mag') return table.magisterio;
       const key = `${sim.classe}-${sim.faixa}`;
       return table.grades[key]?.[sim.titulacao] || 0;
+    }
+
+    function calculateINSS2026(base) {
+      const b = Math.max(0, Number(base) || 0);
+      const faixas = [
+        { limite: 1621.00, aliquota: 0.075 },
+        { limite: 2902.84, aliquota: 0.09  },
+        { limite: 4354.27, aliquota: 0.12  },
+        { limite: 8475.55, aliquota: 0.14  }
+      ];
+
+      let total = 0;
+      let anterior = 0;
+
+      for (const faixa of faixas) {
+        if (b > anterior) {
+          const parcela = Math.min(b, faixa.limite) - anterior;
+          // Truncamento em 2 casas por faixa (padrão da folha SEE-PE)
+          total += Math.floor((parcela * faixa.aliquota + 1e-9) * 100) / 100;
+          anterior = faixa.limite;
+        } else {
+          break;
+        }
+      }
+      return round2(total);
     }
 
     function calculateIRRF2026(rendimentoTributavel, previdenciaOficial, dependentes) {
@@ -459,7 +478,7 @@
         };
       }
 
-      const deducaoDependentes = (Math.max(0, Number(dependentes) || 0)) * 189.59;
+      const deducaoDependentes = Math.max(0, Number(dependentes) || 0) * 189.59;
       const deducoesLegais = previdenciaOficial + deducaoDependentes;
       const descontoSimplificado = 607.20;
 
@@ -490,80 +509,96 @@
       }
 
       const redutorAplicado = Math.min(impostoBruto, redutorTeorico);
-      const impostoFinal = Math.max(0, impostoBruto - redutorAplicado);
+      const impostoFinal = round2(Math.max(0, impostoBruto - redutorAplicado));
 
       return {
         imposto: impostoFinal,
-        baseUsada: baseCalculo,
+        baseUsada: round2(baseCalculo),
         usouSimplificado,
-        redutor2026: redutorAplicado
+        redutor2026: round2(redutorAplicado)
       };
     }
 
     function calculateSimulation(sim) {
+      const isCtd = sim.regime === 'ctd';
       const vencimentoBase = getVencimentoBase(sim);
 
-      const edEspecialOpt = getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.edEspecial);
+      const edEspecialOpt = isCtd ? null : getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.edEspecial);
       const edEspecialValor = edEspecialOpt ? edEspecialOpt.amount : 0;
 
-      const apoioOpt = getApoioOptions(sim.cargaHoraria).find(o => o.value === sim.educadorApoio);
+      const apoioOpt = isCtd ? null : getApoioOptions(sim.cargaHoraria).find(o => o.value === sim.educadorApoio);
       const apoioValor = apoioOpt ? apoioOpt.amount : 0;
 
       const escolaIntegralValor = Math.max(0, Number(sim.escolaIntegralValor) || 0);
 
-      const gdaOpt = getGdaOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.gda);
+      const gdaOpt = isCtd ? null : getGdaOptions(sim.cargaHoraria, sim.titulacao).find(o => o.value === sim.gda);
       const gdaValor = gdaOpt ? gdaOpt.amount : 0;
 
       const cargaNum = Number(sim.cargaHoraria) || 200;
       const valorHoraAula = vencimentoBase / cargaNum;
-      const aulasExtrasValor = valorHoraAula * Math.max(0, Number(sim.aulasExtras) || 0);
+      const aulasExtrasValor = round2(valorHoraAula * Math.max(0, Number(sim.aulasExtras) || 0));
 
       const vrValor = sim.valeRefeicao ? (sim.cargaHoraria === '150' ? 290.40 : 401.28) : 0;
       const outrosIsentos = Math.max(0, Number(sim.outrosIsentos) || 0);
 
       // Auxílio-Transporte: crédito no cartão VEM (fora da folha) + desconto de 1,5% sobre o vencimento base
       const transporteCreditoVem = sim.auxilioTransporte
-        ? Math.max(0, Number(sim.transporteGastoDiario) || 0) * Math.max(0, Number(sim.transporteDias) || 0)
+        ? round2(Math.max(0, Number(sim.transporteGastoDiario) || 0) * Math.max(0, Number(sim.transporteDias) || 0))
         : 0;
-      const descontoTransporte = sim.auxilioTransporte ? vencimentoBase * 0.015 : 0;
+      const descontoTransporte = sim.auxilioTransporte ? round2(vencimentoBase * 0.015) : 0;
 
       // Base das parcelas eventuais (1/3 de Férias e 13º Salário)
-      const baseRemuneracaoEventual =
+      const baseRemuneracaoEventual = round2(
         vencimentoBase +
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
-        gdaValor;
+        gdaValor
+      );
 
-      // 1/3 de Férias (somado à folha mensal apenas para IRRF; isento de FUNAFIN e SINTEPE)
-      const tercoFeriasPreview = baseRemuneracaoEventual / 3;
+      // 1/3 de Férias (somado à folha mensal apenas para IRRF; isento de Previdência e SINTEPE)
+      const tercoFeriasPreview = round2(baseRemuneracaoEventual / 3);
       const feriasBruto = sim.tercoFerias ? tercoFeriasPreview : 0;
 
-      // A) Folha Mensal
-      const basePrevidenciariaBruta = vencimentoBase;
-      const baseFunafin = sim.limitarTetoRpc
-        ? Math.min(basePrevidenciariaBruta, Math.max(0, Number(sim.tetoInss) || 0))
-        : basePrevidenciariaBruta;
-      const funafinMensal = baseFunafin * 0.14;
+      // A) Folha Mensal — Previdência (FUNAFIN 14% ou INSS 2026)
+      const basePrevidenciariaMensal = isCtd
+        ? round2(vencimentoBase + edEspecialValor + apoioValor + escolaIntegralValor + gdaValor + aulasExtrasValor)
+        : round2(vencimentoBase + edEspecialValor);
 
-      const remuneracaoOrdinariaTributavel =
+      let prevMensal = 0;
+      let basePrevMensalEfetiva = basePrevidenciariaMensal;
+      if (isCtd) {
+        basePrevMensalEfetiva = Math.min(basePrevidenciariaMensal, 8475.55);
+        prevMensal = calculateINSS2026(basePrevidenciariaMensal);
+      } else {
+        basePrevMensalEfetiva = sim.limitarTetoRpc
+          ? Math.min(basePrevidenciariaMensal, Math.max(0, Number(sim.tetoInss) || 0))
+          : basePrevidenciariaMensal;
+        prevMensal = round2(basePrevMensalEfetiva * 0.14);
+      }
+
+      const prevLabel = isCtd ? 'INSS (Progressivo 2026)' : 'FUNAFIN / FUNAPREV (14%)';
+
+      const remuneracaoOrdinariaTributavel = round2(
         vencimentoBase +
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
         gdaValor +
         aulasExtrasValor +
-        feriasBruto;
+        feriasBruto
+      );
 
-      const irrfMensalObj = calculateIRRF2026(remuneracaoOrdinariaTributavel, funafinMensal, sim.dependentes);
+      const irrfMensalObj = calculateIRRF2026(remuneracaoOrdinariaTributavel, prevMensal, sim.dependentes);
       const irrfMensal = irrfMensalObj.imposto;
 
-      const sintepe = sim.sintepe ? vencimentoBase * 0.01 : 0;
+      const baseSintepe = round2(vencimentoBase + edEspecialValor);
+      const sintepe = sim.sintepe ? round2(baseSintepe * 0.01) : 0;
       const sassepe = Math.max(0, Number(sim.sassepe) || 0);
       const outrosDescontos = Math.max(0, Number(sim.outrosDescontos) || 0);
-      const outrosDescontosTotal = sassepe + outrosDescontos;
+      const outrosDescontosTotal = round2(sassepe + outrosDescontos);
 
-      const adicionaisMensais =
+      const adicionaisMensais = round2(
         edEspecialValor +
         apoioValor +
         escolaIntegralValor +
@@ -571,28 +606,31 @@
         aulasExtrasValor +
         vrValor +
         outrosIsentos +
-        feriasBruto;
+        feriasBruto
+      );
 
-      const brutoMensal = vencimentoBase + adicionaisMensais;
-      const descontosMensais = funafinMensal + irrfMensal + sintepe + descontoTransporte + outrosDescontosTotal;
-      const liquidoMensal = brutoMensal - descontosMensais;
+      const brutoMensal = round2(vencimentoBase + adicionaisMensais);
+      const descontosMensais = round2(prevMensal + irrfMensal + sintepe + descontoTransporte + outrosDescontosTotal);
+      const liquidoMensal = round2(brutoMensal - descontosMensais);
 
-      // B) 13º Salário (folha separada: incide FUNAFIN 14%, IRRF exclusivo na fonte e SINTEPE se filiado)
+      // B) 13º Salário (folha separada)
       const decimoTerceiroPreview = baseRemuneracaoEventual;
       const decimoBruto = sim.decimoTerceiro ? decimoTerceiroPreview : 0;
-      const baseFunafin13 = sim.decimoTerceiro ? baseFunafin : 0;
-      const funafin13 = sim.decimoTerceiro ? baseFunafin13 * 0.14 : 0;
+      const basePrev13 = sim.decimoTerceiro ? (isCtd ? decimoBruto : basePrevMensalEfetiva) : 0;
+      const prev13 = sim.decimoTerceiro
+        ? (isCtd ? calculateINSS2026(decimoBruto) : round2(basePrev13 * 0.14))
+        : 0;
       const irrf13Obj = sim.decimoTerceiro
-        ? calculateIRRF2026(decimoBruto, funafin13, sim.dependentes)
+        ? calculateIRRF2026(decimoBruto, prev13, sim.dependentes)
         : { imposto: 0, baseUsada: 0, usouSimplificado: false, redutor2026: 0 };
       const irrf13 = irrf13Obj.imposto;
-      const sintepe13 = (sim.decimoTerceiro && sim.sintepe) ? vencimentoBase * 0.01 : 0;
-      const decimoLiquido = decimoBruto - funafin13 - irrf13 - sintepe13;
+      const sintepe13 = (sim.decimoTerceiro && sim.sintepe) ? round2(baseSintepe * 0.01) : 0;
+      const decimoLiquido = round2(decimoBruto - prev13 - irrf13 - sintepe13);
 
       // Totais consolidados
-      const rendimentoBruto = brutoMensal + decimoBruto;
-      const totalDescontos = descontosMensais + funafin13 + irrf13 + sintepe13;
-      const rendimentoLiquido = liquidoMensal + decimoLiquido;
+      const rendimentoBruto = round2(brutoMensal + decimoBruto);
+      const totalDescontos = round2(descontosMensais + prev13 + irrf13 + sintepe13);
+      const rendimentoLiquido = round2(liquidoMensal + decimoLiquido);
 
       // Itens de detalhamento — Folha Mensal
       const itensMensais = [
@@ -607,8 +645,8 @@
       if (vrValor > 0) itensMensais.push({ label: 'Vale-Refeição', tipo: 'P', valor: vrValor });
       if (outrosIsentos > 0) itensMensais.push({ label: 'Outros Rendimentos Isentos', tipo: 'P', valor: outrosIsentos });
 
-      itensMensais.push({ label: 'Funafin (14%)', tipo: 'D', valor: funafinMensal });
-      itensMensais.push({ label: 'IRRF', tipo: 'D', valor: irrfMensal });
+      itensMensais.push({ label: prevLabel, tipo: 'D', valor: prevMensal });
+      itensMensais.push({ label: 'IRRF (Individual)', tipo: 'D', valor: irrfMensal });
       if (sintepe > 0) itensMensais.push({ label: 'SINTEPE (1%)', tipo: 'D', valor: sintepe });
       if (descontoTransporte > 0) itensMensais.push({ label: 'Auxílio-Transporte (1,5%)', tipo: 'D', valor: descontoTransporte });
       if (sassepe > 0) itensMensais.push({ label: 'SASSEPE', tipo: 'D', valor: sassepe });
@@ -617,12 +655,14 @@
       // Itens de detalhamento — 13º Salário
       const itens13 = sim.decimoTerceiro ? [
         { label: '13º Salário (Bruto)', tipo: 'P', valor: decimoBruto },
-        { label: 'Funafin sobre 13º (14%)', tipo: 'D', valor: funafin13 },
-        { label: 'IRRF sobre 13º (Exclusivo)', tipo: 'D', valor: irrf13 },
+        { label: `${isCtd ? 'INSS' : 'FUNAFIN'} sobre 13º`, tipo: 'D', valor: prev13 },
+        { label: 'IRRF sobre 13º (Individual)', tipo: 'D', valor: irrf13 },
         ...(sintepe13 > 0 ? [{ label: 'SINTEPE sobre 13º (1%)', tipo: 'D', valor: sintepe13 }] : [])
       ] : [];
 
       return {
+        isCtd,
+        prevLabel,
         vencimentoBase,
         edEspecialValor,
         apoioValor,
@@ -635,12 +675,14 @@
         transporteCreditoVem,
         descontoTransporte,
         adicionaisMensais,
-        baseFunafin,
-        funafinMensal,
+        basePrevMensalEfetiva,
+        prevMensal,
+        remuneracaoOrdinariaTributavel,
         baseIrrfMensal: irrfMensalObj.baseUsada,
         usouSimplificadoMensal: irrfMensalObj.usouSimplificado,
         redutor2026Mensal: irrfMensalObj.redutor2026,
         irrfMensal,
+        baseSintepe,
         sintepe,
         outrosDescontosTotal,
         brutoMensal,
@@ -650,8 +692,8 @@
         feriasBruto,
         decimoTerceiroPreview,
         decimoBruto,
-        baseFunafin13,
-        funafin13,
+        basePrev13,
+        prev13,
         irrf13,
         sintepe13,
         baseIrrf13: irrf13Obj.baseUsada,
@@ -664,15 +706,181 @@
       };
     }
 
+    // Cálculo Unificado para 2 Vínculos no mesmo CNPJ (SEE-PE)
+    function calculateUnifiedTwoLinks(sim1, r1, sim2, r2) {
+      const dependentesUnificados = Math.max(Number(sim1.dependentes) || 0, Number(sim2.dependentes) || 0);
+
+      // 1) Previdência: se ambos forem CTD, aplica teto único do INSS (R$ 8.475,55)
+      let prevMensal1 = r1.prevMensal;
+      let prevMensal2 = r2.prevMensal;
+      if (sim1.regime === 'ctd' && sim2.regime === 'ctd') {
+        const somaBaseInss = r1.basePrevMensalEfetiva + r2.basePrevMensalEfetiva;
+        const inssTotal = calculateINSS2026(somaBaseInss);
+        const prop1 = somaBaseInss > 0 ? r1.basePrevMensalEfetiva / somaBaseInss : 0.5;
+        prevMensal1 = round2(inssTotal * prop1);
+        prevMensal2 = round2(inssTotal - prevMensal1);
+      }
+
+      // 2) IRRF Mensal Unificado
+      const brutoTribMensalTotal = round2(r1.remuneracaoOrdinariaTributavel + r2.remuneracaoOrdinariaTributavel);
+      const prevMensalTotal = round2(prevMensal1 + prevMensal2);
+      const irrfMensalUnifObj = calculateIRRF2026(brutoTribMensalTotal, prevMensalTotal, dependentesUnificados);
+      const irrfMensalTotal = irrfMensalUnifObj.imposto;
+      const aliqEfetivaMensal = brutoTribMensalTotal > 0 ? (irrfMensalTotal / brutoTribMensalTotal) : 0;
+
+      const irrfMensal1 = round2(r1.remuneracaoOrdinariaTributavel * aliqEfetivaMensal);
+      const irrfMensal2 = round2(irrfMensalTotal - irrfMensal1);
+
+      // 3) IRRF 13º Salário Unificado (se pelo menos um tiver 13º marcado)
+      let prev13_1 = r1.prev13;
+      let prev13_2 = r2.prev13;
+      if (sim1.regime === 'ctd' && sim2.regime === 'ctd' && (r1.decimoBruto > 0 || r2.decimoBruto > 0)) {
+        const somaBase13 = r1.decimoBruto + r2.decimoBruto;
+        const inss13Total = calculateINSS2026(somaBase13);
+        const prop13_1 = somaBase13 > 0 ? r1.decimoBruto / somaBase13 : 0.5;
+        prev13_1 = round2(inss13Total * prop13_1);
+        prev13_2 = round2(inss13Total - prev13_1);
+      }
+
+      const bruto13Total = round2(r1.decimoBruto + r2.decimoBruto);
+      const prev13Total = round2(prev13_1 + prev13_2);
+      const irrf13UnifObj = bruto13Total > 0
+        ? calculateIRRF2026(bruto13Total, prev13Total, dependentesUnificados)
+        : { imposto: 0, baseUsada: 0, usouSimplificado: false, redutor2026: 0 };
+      const irrf13Total = irrf13UnifObj.imposto;
+      const aliqEfetiva13 = bruto13Total > 0 ? (irrf13Total / bruto13Total) : 0;
+
+      const irrf13_1 = round2(r1.decimoBruto * aliqEfetiva13);
+      const irrf13_2 = round2(irrf13Total - irrf13_1);
+
+      // Recalcular descontos e líquidos de cada vínculo após rateio
+      const descMensal1 = round2(prevMensal1 + irrfMensal1 + r1.sintepe + r1.descontoTransporte + r1.outrosDescontosTotal);
+      const descMensal2 = round2(prevMensal2 + irrfMensal2 + r2.sintepe + r2.descontoTransporte + r2.outrosDescontosTotal);
+      const liqMensal1 = round2(r1.brutoMensal - descMensal1);
+      const liqMensal2 = round2(r2.brutoMensal - descMensal2);
+
+      const liq13_1 = round2(r1.decimoBruto - prev13_1 - irrf13_1 - r1.sintepe13);
+      const liq13_2 = round2(r2.decimoBruto - prev13_2 - irrf13_2 - r2.sintepe13);
+
+      const totalDesc1 = round2(descMensal1 + prev13_1 + irrf13_1 + r1.sintepe13);
+      const totalDesc2 = round2(descMensal2 + prev13_2 + irrf13_2 + r2.sintepe13);
+      const totalLiq1 = round2(liqMensal1 + liq13_1);
+      const totalLiq2 = round2(liqMensal2 + liq13_2);
+
+      const irrfSeparadoTotal = round2(r1.irrfMensal + r2.irrfMensal + r1.irrf13 + r2.irrf13);
+      const irrfUnificadoTotal = round2(irrfMensalTotal + irrf13Total);
+
+      return {
+        dependentesUnificados,
+        prevMensal1,
+        prevMensal2,
+        prev13_1,
+        prev13_2,
+        prev1: round2(prevMensal1 + prev13_1),
+        prev2: round2(prevMensal2 + prev13_2),
+        prevTotal: round2(prevMensalTotal + prev13Total),
+        irrfMensal1,
+        irrfMensal2,
+        irrfMensalTotal,
+        aliqEfetivaMensal,
+        usouSimplificadoMensal: irrfMensalUnifObj.usouSimplificado,
+        redutor2026Mensal: irrfMensalUnifObj.redutor2026,
+        irrf13_1,
+        irrf13_2,
+        irrf13Total,
+        aliqEfetiva13,
+        irrf1: round2(irrfMensal1 + irrf13_1),
+        irrf2: round2(irrfMensal2 + irrf13_2),
+        irrfTotal: irrfUnificadoTotal,
+        impactoUnificacao: round2(irrfUnificadoTotal - irrfSeparadoTotal),
+        descMensal1,
+        descMensal2,
+        totalDesc1,
+        totalDesc2,
+        totalDesc: round2(totalDesc1 + totalDesc2),
+        liqMensal1,
+        liqMensal2,
+        liq13_1,
+        liq13_2,
+        totalLiq1,
+        totalLiq2,
+        totalLiq: round2(totalLiq1 + totalLiq2)
+      };
+    }
+
+    // Retorna o resultado efetivo de cada simulação (individual ou já com rateio de 2 Vínculos)
+    function getEffectiveSimulationResult(simId) {
+      const sim = state[simId];
+      const baseRes = calculateSimulation(sim);
+
+      if (!doisVinculos || !unificarIrrfMesmoCnpj) {
+        return { ...baseRes, isUnificado: false };
+      }
+
+      const r1 = simId === 1 ? baseRes : calculateSimulation(state[1]);
+      const r2 = simId === 2 ? baseRes : calculateSimulation(state[2]);
+      const u = calculateUnifiedTwoLinks(state[1], r1, state[2], r2);
+
+      const prevMensal = simId === 1 ? u.prevMensal1 : u.prevMensal2;
+      const irrfMensal = simId === 1 ? u.irrfMensal1 : u.irrfMensal2;
+      const descontosMensais = simId === 1 ? u.descMensal1 : u.descMensal2;
+      const liquidoMensal = simId === 1 ? u.liqMensal1 : u.liqMensal2;
+
+      const prev13 = simId === 1 ? u.prev13_1 : u.prev13_2;
+      const irrf13 = simId === 1 ? u.irrf13_1 : u.irrf13_2;
+      const decimoLiquido = simId === 1 ? u.liq13_1 : u.liq13_2;
+
+      const totalDescontos = simId === 1 ? u.totalDesc1 : u.totalDesc2;
+      const rendimentoLiquido = simId === 1 ? u.totalLiq1 : u.totalLiq2;
+
+      const itensMensais = baseRes.itensMensais.map(item => {
+        if (item.label === baseRes.prevLabel) {
+          return { ...item, valor: prevMensal };
+        }
+        if (item.label === 'IRRF (Individual)') {
+          return { ...item, label: 'IRRF (Rateado — 2 Vincs)', valor: irrfMensal };
+        }
+        return item;
+      });
+
+      const itens13 = baseRes.itens13.map(item => {
+        if (item.label.includes('sobre 13º') && (item.label.startsWith('INSS') || item.label.startsWith('FUNAFIN'))) {
+          return { ...item, valor: prev13 };
+        }
+        if (item.label === 'IRRF sobre 13º (Individual)') {
+          return { ...item, label: 'IRRF sobre 13º (Rateado — 2 Vincs)', valor: irrf13 };
+        }
+        return item;
+      });
+
+      return {
+        ...baseRes,
+        isUnificado: true,
+        prevMensal,
+        irrfMensal,
+        usouSimplificadoMensal: u.usouSimplificadoMensal,
+        descontosMensais,
+        liquidoMensal,
+        prev13,
+        irrf13,
+        decimoLiquido,
+        totalDescontos,
+        rendimentoLiquido,
+        itensMensais,
+        itens13
+      };
+    }
+
     // =========================================================================
     // 5. RENDERIZAÇÃO DE CADA SIMULAÇÃO
     // =========================================================================
     function renderSimulation(simId) {
       const sim = state[simId];
-      const res = calculateSimulation(sim);
+      const res = getEffectiveSimulationResult(simId);
       const container = document.getElementById(`sim${simId}-container`);
       if (!container) return;
 
+      const isCtd = sim.regime === 'ctd';
       const temFolhaExtra = sim.decimoTerceiro;
       const isMag = sim.titulacao === 'mag';
 
@@ -695,14 +903,19 @@
           ? 'px-3 py-2 text-xs sm:text-sm font-bold text-brand-700 border-b-2 border-brand-600 -mb-px transition'
           : 'px-3 py-2 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent -mb-px transition';
 
-      const resumoCabecalho = `${VIGENCIA_LABELS[sim.vigencia]} • ${sim.cargaHoraria} h/a • ${TITULACAO_LABELS[sim.titulacao]}${isMag ? '' : ` • Classe ${sim.classe} - Faixa ${sim.faixa}`}`;
+      const resumoCabecalho = isCtd
+        ? `CTD (INSS) • ${sim.cargaHoraria} h/a • Base: ${formatBRL(res.vencimentoBase)}`
+        : `Efetivo • ${VIGENCIA_LABELS[sim.vigencia]} • ${sim.cargaHoraria} h/a • ${TITULACAO_LABELS[sim.titulacao]}${isMag ? '' : ` • Classe ${sim.classe} - Faixa ${sim.faixa}`}`;
 
       container.innerHTML = `
         <!-- Cabeçalho da Simulação -->
         <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brand-700 text-white text-xs font-bold">${simId}</span>
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg ${isCtd ? 'bg-amber-600' : 'bg-brand-700'} text-white text-xs font-bold">${simId}</span>
             <h2 class="text-base sm:text-lg font-bold text-slate-800">Simulação ${simId}</h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isCtd ? 'bg-amber-100 text-amber-800' : 'bg-brand-100 text-brand-800'}">
+              ${isCtd ? 'CTD' : 'Efetivo'}
+            </span>
           </div>
           <span class="text-xs font-medium text-slate-500">${resumoCabecalho}</span>
         </div>
@@ -720,59 +933,105 @@
 
             ${sim.leftTab === 'carreira' ? `
               <div class="space-y-4">
-                <!-- Linha 1: Período / Vigência e Carga Horária -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="${labelClass}">Período / Vigência</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'vigencia', this.value)">
-                      <option value="2026" ${sim.vigencia === '2026' ? 'selected' : ''}>Junho 2026 (PLC 3933/2026)</option>
-                      <option value="2026_retro" ${sim.vigencia === '2026_retro' ? 'selected' : ''}>Janeiro 2026 (PLC 3933/2026)</option>
-                      <option value="2025" ${sim.vigencia === '2025' ? 'selected' : ''}>Junho 2025</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="${labelClass}">Carga Horária</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'cargaHoraria', this.value)">
-                      <option value="200" ${sim.cargaHoraria === '200' ? 'selected' : ''}>200 h/a</option>
-                      <option value="150" ${sim.cargaHoraria === '150' ? 'selected' : ''}>150 h/a</option>
-                    </select>
+                <!-- Seletor de Regime (Efetivo vs CTD) -->
+                <div>
+                  <label class="${labelClass}">Regime do Vínculo</label>
+                  <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button type="button" onclick="updateRegime(${simId}, 'efetivo')"
+                      class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition ${!isCtd ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+                      Efetivo (FUNAFIN / FUNAPREV)
+                    </button>
+                    <button type="button" onclick="updateRegime(${simId}, 'ctd')"
+                      class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition ${isCtd ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
+                      CTD — Temporário (INSS)
+                    </button>
                   </div>
                 </div>
 
-                <!-- Linha 2: Titulação, Classe e Faixa -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                  <div class="sm:col-span-6">
-                    <label class="${labelClass}">Titulação / Matriz</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'titulacao', this.value)">
-                      <option value="mag" ${sim.titulacao === 'mag' ? 'selected' : ''}>Magistério (Nível Médio)</option>
-                      <option value="lic" ${sim.titulacao === 'lic' ? 'selected' : ''}>Licenciatura Plena</option>
-                      <option value="esp" ${sim.titulacao === 'esp' ? 'selected' : ''}>Especialização</option>
-                      <option value="mes" ${sim.titulacao === 'mes' ? 'selected' : ''}>Mestrado</option>
-                      <option value="dou" ${sim.titulacao === 'dou' ? 'selected' : ''}>Doutorado</option>
-                    </select>
+                ${!isCtd ? `
+                  <!-- Linha 1: Período / Vigência e Carga Horária -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="${labelClass}">Período / Vigência</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'vigencia', this.value)">
+                        <option value="2026" ${sim.vigencia === '2026' ? 'selected' : ''}>Junho 2026 (PLC 3933/2026)</option>
+                        <option value="2026_retro" ${sim.vigencia === '2026_retro' ? 'selected' : ''}>Janeiro 2026 (PLC 3933/2026)</option>
+                        <option value="2025" ${sim.vigencia === '2025' ? 'selected' : ''}>Junho 2025</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label class="${labelClass}">Carga Horária</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'cargaHoraria', this.value)">
+                        <option value="200" ${sim.cargaHoraria === '200' ? 'selected' : ''}>200 h/a</option>
+                        <option value="150" ${sim.cargaHoraria === '150' ? 'selected' : ''}>150 h/a</option>
+                      </select>
+                    </div>
                   </div>
 
-                  <div class="sm:col-span-3">
-                    <label class="${labelClass}">Classe</label>
-                    <select class="${inputClass}" ${isMag ? 'disabled' : ''} onchange="updateField(${simId}, 'classe', this.value)">
-                      <option value="I" ${sim.classe === 'I' ? 'selected' : ''}>Classe I</option>
-                      <option value="II" ${sim.classe === 'II' ? 'selected' : ''}>Classe II</option>
-                      <option value="III" ${sim.classe === 'III' ? 'selected' : ''}>Classe III</option>
-                      <option value="IV" ${sim.classe === 'IV' ? 'selected' : ''}>Classe IV</option>
-                    </select>
-                  </div>
+                  <!-- Linha 2: Titulação, Classe e Faixa -->
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-6">
+                      <label class="${labelClass}">Titulação / Matriz</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'titulacao', this.value)">
+                        <option value="mag" ${sim.titulacao === 'mag' ? 'selected' : ''}>Magistério (Nível Médio)</option>
+                        <option value="lic" ${sim.titulacao === 'lic' ? 'selected' : ''}>Licenciatura Plena</option>
+                        <option value="esp" ${sim.titulacao === 'esp' ? 'selected' : ''}>Especialização</option>
+                        <option value="mes" ${sim.titulacao === 'mes' ? 'selected' : ''}>Mestrado</option>
+                        <option value="dou" ${sim.titulacao === 'dou' ? 'selected' : ''}>Doutorado</option>
+                      </select>
+                    </div>
 
-                  <div class="sm:col-span-3">
-                    <label class="${labelClass}">Faixa</label>
-                    <select class="${inputClass}" ${isMag ? 'disabled' : ''} onchange="updateField(${simId}, 'faixa', this.value)">
-                      <option value="A" ${sim.faixa === 'A' ? 'selected' : ''}>Faixa A</option>
-                      <option value="B" ${sim.faixa === 'B' ? 'selected' : ''}>Faixa B</option>
-                      <option value="C" ${sim.faixa === 'C' ? 'selected' : ''}>Faixa C</option>
-                      <option value="D" ${sim.faixa === 'D' ? 'selected' : ''}>Faixa D</option>
-                    </select>
+                    <div class="sm:col-span-3">
+                      <label class="${labelClass}">Classe</label>
+                      <select class="${inputClass}" ${isMag ? 'disabled' : ''} onchange="updateField(${simId}, 'classe', this.value)">
+                        <option value="I" ${sim.classe === 'I' ? 'selected' : ''}>Classe I</option>
+                        <option value="II" ${sim.classe === 'II' ? 'selected' : ''}>Classe II</option>
+                        <option value="III" ${sim.classe === 'III' ? 'selected' : ''}>Classe III</option>
+                        <option value="IV" ${sim.classe === 'IV' ? 'selected' : ''}>Classe IV</option>
+                      </select>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                      <label class="${labelClass}">Faixa</label>
+                      <select class="${inputClass}" ${isMag ? 'disabled' : ''} onchange="updateField(${simId}, 'faixa', this.value)">
+                        <option value="A" ${sim.faixa === 'A' ? 'selected' : ''}>Faixa A</option>
+                        <option value="B" ${sim.faixa === 'B' ? 'selected' : ''}>Faixa B</option>
+                        <option value="C" ${sim.faixa === 'C' ? 'selected' : ''}>Faixa C</option>
+                        <option value="D" ${sim.faixa === 'D' ? 'selected' : ''}>Faixa D</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
+                ` : `
+                  <!-- Campos CTD -->
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-8">
+                      <label class="${labelClass}">Enquadramento / Faixa CTD</label>
+                      <select class="${inputClass}" onchange="updateCtdPreset(${simId}, this.value)">
+                        ${Object.entries(CTD_PRESETS).map(([k, p]) => `
+                          <option value="${k}" ${sim.ctdPreset === k ? 'selected' : ''}>${p.label}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+
+                    <div class="sm:col-span-4">
+                      <label class="${labelClass}">Carga Horária</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'cargaHoraria', this.value)">
+                        <option value="150" ${sim.cargaHoraria === '150' ? 'selected' : ''}>150 h/a</option>
+                        <option value="200" ${sim.cargaHoraria === '200' ? 'selected' : ''}>200 h/a</option>
+                      </select>
+                    </div>
+
+                    <div class="sm:col-span-12">
+                      <label class="${labelClass}">Vencimento Base CTD (Editável — R$)</label>
+                      <input type="number" min="0" step="0.01" value="${sim.ctdValorBase}"
+                        class="${inputClass}" onchange="updateCtdValor(${simId}, this.value)" />
+                      <p class="text-[11px] text-amber-700 mt-1">
+                        Regime Geral (INSS progressivo 2026). Você pode editar o valor acima para qualquer faixa da tabela 1CTDEDU.
+                      </p>
+                    </div>
+                  </div>
+                `}
 
                 <!-- Linha 3: Dependentes e Filiação SINTEPE -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -783,10 +1042,10 @@
                   </div>
 
                   <div>
-                    <label class="${labelClass}">Filiação SINTEPE (1% sobre o vencimento base)</label>
+                    <label class="${labelClass}">Filiação SINTEPE (1%)</label>
                     <select class="${inputClass}" onchange="updateField(${simId}, 'sintepe', this.value === 'true')">
                       <option value="false" ${!sim.sintepe ? 'selected' : ''}>Não (R$ 0,00)</option>
-                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL(res.vencimentoBase * 0.01)})</option>
+                      <option value="true" ${sim.sintepe ? 'selected' : ''}>Sim — 1% (- ${formatBRL(res.baseSintepe * 0.01)})</option>
                     </select>
                   </div>
                 </div>
@@ -847,27 +1106,28 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="${labelClass}">Gratificação de Educação Especial</label>
-                    <select class="${inputClass}" ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? 'disabled' : ''} onchange="updateField(${simId}, 'edEspecial', this.value)">
-                      ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
-                    </select>
-                    ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? `<p class="text-[11px] text-slate-500 mt-1">Disponível para Licenciatura Plena, Especialização, Mestrado ou Doutorado.</p>` : ''}
-                  </div>
+                  ${!isCtd ? `
+                    <div>
+                      <label class="${labelClass}">Gratificação de Educação Especial</label>
+                      <select class="${inputClass}" ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).length <= 1 ? 'disabled' : ''} onchange="updateField(${simId}, 'edEspecial', this.value)">
+                        ${getEdEspecialOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.edEspecial === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                      </select>
+                    </div>
 
-                  <div>
-                    <label class="${labelClass}">Educador de Apoio</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'educadorApoio', this.value)">
-                      ${getApoioOptions(sim.cargaHoraria).map(o => `<option value="${o.value}" ${sim.educadorApoio === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
-                    </select>
-                  </div>
+                    <div>
+                      <label class="${labelClass}">Educador de Apoio</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'educadorApoio', this.value)">
+                        ${getApoioOptions(sim.cargaHoraria).map(o => `<option value="${o.value}" ${sim.educadorApoio === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                      </select>
+                    </div>
+                  ` : ''}
 
                   <div>
                     <label class="${labelClass}">Escola Integral / EREM / ETE (Regime)</label>
                     <select class="${inputClass}" onchange="updateIntegralTipo(${simId}, this.value)">
                       <option value="nao" ${sim.escolaIntegralTipo === 'nao' ? 'selected' : ''}>Não (R$ 0,00)</option>
-                      <option value="semi" ${sim.escolaIntegralTipo === 'semi' ? 'selected' : ''}>Semi-integral / Referência (R$ 1.178,50)</option>
-                      <option value="integral" ${sim.escolaIntegralTipo === 'integral' ? 'selected' : ''}>Integral / Referência (R$ 2.357,00)</option>
+                      <option value="semi" ${sim.escolaIntegralTipo === 'semi' ? 'selected' : ''}>Semi-integral (R$ 1.178,50)</option>
+                      <option value="integral" ${sim.escolaIntegralTipo === 'integral' ? 'selected' : ''}>Integral (R$ 2.357,00)</option>
                       <option value="personalizado" ${sim.escolaIntegralTipo === 'personalizado' ? 'selected' : ''}>Valor personalizado</option>
                     </select>
                   </div>
@@ -878,13 +1138,15 @@
                       class="${inputClass}" onchange="updateIntegralValor(${simId}, this.value)" />
                   </div>
 
-                  <div>
-                    <label class="${labelClass}">Difícil Acesso — GDA</label>
-                    <select class="${inputClass}" onchange="updateField(${simId}, 'gda', this.value)">
-                      ${getGdaOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.gda === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
-                    </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Não sofre desconto de FUNAFIN; incide IRRF.</p>
-                  </div>
+                  ${!isCtd ? `
+                    <div>
+                      <label class="${labelClass}">Difícil Acesso — GDA</label>
+                      <select class="${inputClass}" onchange="updateField(${simId}, 'gda', this.value)">
+                        ${getGdaOptions(sim.cargaHoraria, sim.titulacao).map(o => `<option value="${o.value}" ${sim.gda === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                      </select>
+                      <p class="text-[11px] text-slate-500 mt-1">Não sofre desconto de FUNAFIN; incide IRRF.</p>
+                    </div>
+                  ` : ''}
 
                   <div>
                     <label class="${labelClass}">Aulas Extras (Qtd. h/a no mês)</label>
@@ -907,7 +1169,7 @@
                         ${sim.tercoFerias ? 'checked' : ''} onchange="updateField(${simId}, 'tercoFerias', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">1/3 de Férias</span>
-                        <p class="text-xs text-slate-500">Somado à folha mensal apenas para cálculo do IRRF 2026 (isento de FUNAFIN e SINTEPE)</p>
+                        <p class="text-xs text-slate-500">Somado à folha mensal apenas para cálculo do IRRF 2026 (isento de Previdência e SINTEPE)</p>
                       </div>
                     </div>
                     <span class="text-sm font-bold text-amber-800">${formatBRL(res.tercoFeriasPreview)}</span>
@@ -919,7 +1181,7 @@
                         ${sim.decimoTerceiro ? 'checked' : ''} onchange="updateField(${simId}, 'decimoTerceiro', this.checked)" />
                       <div>
                         <span class="text-sm font-semibold text-slate-800">13º Salário</span>
-                        <p class="text-xs text-slate-500">Folha separada (incide FUNAFIN 14% e IRRF exclusivo na fonte)</p>
+                        <p class="text-xs text-slate-500">Folha separada (incide ${isCtd ? 'INSS progressivo' : 'FUNAFIN 14%'} e IRRF exclusivo na fonte)</p>
                       </div>
                     </div>
                     <span class="text-sm font-bold text-cyan-800">${formatBRL(res.decimoTerceiroPreview)}</span>
@@ -930,36 +1192,50 @@
 
             ${sim.leftTab === 'previdencia' ? `
               <div class="space-y-4">
-                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
-                  <p class="font-bold">Regime Próprio de Pernambuco — FUNAFIN</p>
-                  <p class="text-xs text-brand-800 mt-1">
-                    Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base — não incide sobre 1/3 de Férias).
-                  </p>
-                </div>
-
-                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/30 transition">
-                  <input type="checkbox" class="w-4 h-4 mt-0.5 rounded text-brand-600 focus:ring-brand-500"
-                    ${sim.limitarTetoRpc ? 'checked' : ''} onchange="updateField(${simId}, 'limitarTetoRpc', this.checked)" />
-                  <div>
-                    <span class="text-sm font-semibold text-slate-800">Limitar contribuição ao Teto do INSS (RPC)</span>
-                    <p class="text-xs text-slate-500">Marque esta opção se você ingressou sob o Regime de Previdência Complementar.</p>
+                ${isCtd ? `
+                  <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+                    <p class="font-bold">Regime Geral (RGPS) — INSS Progressivo 2026</p>
+                    <p class="text-xs text-amber-800 mt-1">
+                      Faixas 2026: 7,5% (até R$ 1.621,00), 9% (até R$ 2.902,84), 12% (até R$ 4.354,27) e 14% (até o teto de R$ 8.475,55).
+                    </p>
                   </div>
-                </label>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="${labelClass}">Teto do INSS considerado (R$)</label>
-                    <input type="number" min="0" step="0.01" value="${sim.tetoInss}"
-                      ${!sim.limitarTetoRpc ? 'disabled' : ''}
-                      class="${inputClass}" onchange="updateField(${simId}, 'tetoInss', Math.max(0, Number(this.value) || 0))" />
-                  </div>
-
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-center">
-                    <span class="text-xs text-slate-500">FUNAFIN Mensal (14%)</span>
-                    <span class="text-base font-bold text-slate-800">${formatBRL(res.funafinMensal)}</span>
-                    <span class="text-[11px] text-slate-500">Base: ${formatBRL(res.baseFunafin)}</span>
+                    <span class="text-xs text-slate-500">INSS Mensal Calculado</span>
+                    <span class="text-base font-bold text-slate-800">${formatBRL(res.prevMensal)}</span>
+                    <span class="text-[11px] text-slate-500">Base INSS: ${formatBRL(res.basePrevMensalEfetiva)}</span>
                   </div>
-                </div>
+                ` : `
+                  <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 text-xs sm:text-sm text-brand-900">
+                    <p class="font-bold">Regime Próprio de Pernambuco — FUNAFIN / FUNAPREV</p>
+                    <p class="text-xs text-brand-800 mt-1">
+                      Alíquota fixa de <strong>14%</strong> sobre a base previdenciária (Vencimento Base + Ed. Especial).
+                    </p>
+                  </div>
+
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-brand-50/30 transition">
+                    <input type="checkbox" class="w-4 h-4 mt-0.5 rounded text-brand-600 focus:ring-brand-500"
+                      ${sim.limitarTetoRpc ? 'checked' : ''} onchange="updateField(${simId}, 'limitarTetoRpc', this.checked)" />
+                    <div>
+                      <span class="text-sm font-semibold text-slate-800">Limitar contribuição ao Teto do INSS (RPC)</span>
+                      <p class="text-xs text-slate-500">Marque esta opção se você ingressou sob o Regime de Previdência Complementar.</p>
+                    </div>
+                  </label>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="${labelClass}">Teto do INSS considerado (R$)</label>
+                      <input type="number" min="0" step="0.01" value="${sim.tetoInss}"
+                        ${!sim.limitarTetoRpc ? 'disabled' : ''}
+                        class="${inputClass}" onchange="updateField(${simId}, 'tetoInss', Math.max(0, Number(this.value) || 0))" />
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-center">
+                      <span class="text-xs text-slate-500">FUNAFIN Mensal (14%)</span>
+                      <span class="text-base font-bold text-slate-800">${formatBRL(res.prevMensal)}</span>
+                      <span class="text-[11px] text-slate-500">Base: ${formatBRL(res.basePrevMensalEfetiva)}</span>
+                    </div>
+                  </div>
+                `}
               </div>
             ` : ''}
 
@@ -983,7 +1259,7 @@
                   <label class="${labelClass}">Outros Rendimentos Isentos (R$)</label>
                   <input type="number" min="0" step="0.01" value="${sim.outrosIsentos}"
                     class="${inputClass}" onchange="updateField(${simId}, 'outrosIsentos', Math.max(0, Number(this.value) || 0))" />
-                  <p class="text-[11px] text-slate-500 mt-1">Auxílios indenizatórios que não entram na base de FUNAFIN nem IRRF.</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Auxílios indenizatórios que não entram na base de Previdência nem IRRF.</p>
                 </div>
               </div>
             ` : ''}
@@ -1002,28 +1278,28 @@
             ${sim.rightTab === 'resumo' ? `
               <div class="space-y-3">
                 <!-- Destaque Líquido -->
-                <div class="p-4 rounded-xl bg-gradient-to-br from-brand-700 to-brand-800 text-white shadow-sm">
+                <div class="p-4 rounded-xl bg-gradient-to-br ${isCtd ? 'from-amber-600 to-amber-700' : 'from-brand-700 to-brand-800'} text-white shadow-sm">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-brand-100">
-                      ${temFolhaExtra ? 'Total Líquido (Todas as Folhas)' : 'Rendimento Líquido'}
+                    <span class="text-xs font-semibold uppercase tracking-wider text-white/90">
+                      ${res.isUnificado
+                        ? (temFolhaExtra ? 'Total Líquido Real (2 Vínculos)' : 'Rendimento Líquido Real (2 Vínculos)')
+                        : (temFolhaExtra ? 'Total Líquido (Individual)' : 'Rendimento Líquido')}
                     </span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-brand-50">
-                      ${res.usouSimplificadoMensal ? 'IRRF Simplificado' : 'IRRF Deduções Legais'}
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-white">
+                      ${res.isUnificado ? 'IRRF Rateado (2 Vincs)' : (res.usouSimplificadoMensal ? 'IRRF Simplificado' : 'IRRF Deduções Legais')}
                     </span>
                   </div>
                   <p class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">${formatBRL(res.rendimentoLiquido)}</p>
                   ${temFolhaExtra ? `
-                    <div class="mt-2.5 pt-2.5 border-t border-white/15 text-xs text-brand-100 space-y-1">
+                    <div class="mt-2.5 pt-2.5 border-t border-white/15 text-xs text-white/90 space-y-1">
                       <div class="flex justify-between">
                         <span>Salário Mensal (Líquido):</span>
                         <span class="font-semibold text-white">${formatBRL(res.liquidoMensal)}</span>
                       </div>
-                      ${sim.decimoTerceiro ? `
-                        <div class="flex justify-between">
-                          <span>13º Salário (Líquido):</span>
-                          <span class="font-semibold text-white">${formatBRL(res.decimoLiquido)}</span>
-                        </div>
-                      ` : ''}
+                      <div class="flex justify-between">
+                        <span>13º Salário (Líquido):</span>
+                        <span class="font-semibold text-white">${formatBRL(res.decimoLiquido)}</span>
+                      </div>
                     </div>
                   ` : ''}
                 </div>
@@ -1031,8 +1307,7 @@
                 <!-- Quadro Rendimentos -->
                 <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-sm">
                   <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                    <span class="text-sm font-bold text-slate-800">Rendimentos</span>
-                    ${temFolhaExtra ? `<span class="text-xs font-semibold text-brand-700">Líquido: ${formatBRL(res.liquidoMensal)}</span>` : ''}
+                    <span class="text-sm font-bold text-slate-800">Rendimentos (Mensal)</span>
                   </div>
                   <div class="flex justify-between text-xs sm:text-sm">
                     <span class="text-slate-600">Vencimento básico</span>
@@ -1045,7 +1320,7 @@
                     </div>
                   ` : ''}
                   <div class="flex justify-between pt-1.5 border-t border-slate-100 text-sm font-bold">
-                    <span class="text-slate-800">Total Rendimentos (Mensal)</span>
+                    <span class="text-slate-800">Total Rendimentos</span>
                     <span class="text-slate-900">${formatBRL(res.brutoMensal)}</span>
                   </div>
                 </div>
@@ -1053,16 +1328,18 @@
                 <!-- Quadro Descontos -->
                 <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2 text-sm">
                   <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                    <span class="text-sm font-bold text-slate-800">Descontos</span>
+                    <span class="text-sm font-bold text-slate-800">Descontos (Mensal)</span>
                   </div>
                   <div class="flex justify-between text-xs sm:text-sm">
-                    <span class="text-slate-600">Funafin (14%)</span>
-                    <span class="font-semibold text-rose-700">- ${formatBRL(res.funafinMensal)}</span>
+                    <span class="text-slate-600">${res.prevLabel}</span>
+                    <span class="font-semibold text-rose-700">- ${formatBRL(res.prevMensal)}</span>
                   </div>
                   <div class="flex justify-between text-xs sm:text-sm">
                     <span class="text-slate-600">
                       IRRF (2026)
-                      ${res.redutor2026Mensal > 0 ? `<span class="text-[11px] text-emerald-700 font-medium">(Redutor: -${formatBRL(res.redutor2026Mensal)})</span>` : ''}
+                      ${res.isUnificado
+                        ? `<span class="text-[11px] text-amber-700 font-semibold">(Rateado — 2 Vincs)</span>`
+                        : (res.redutor2026Mensal > 0 ? `<span class="text-[11px] text-emerald-700 font-medium">(Redutor: -${formatBRL(res.redutor2026Mensal)})</span>` : '')}
                     </span>
                     <span class="font-semibold text-rose-700">- ${formatBRL(res.irrfMensal)}</span>
                   </div>
@@ -1085,18 +1362,12 @@
                     </div>
                   ` : ''}
                   <div class="flex justify-between pt-1.5 border-t border-slate-100 text-sm font-bold">
-                    <span class="text-slate-800">Total Descontos (Mensal)</span>
+                    <span class="text-slate-800">Total Descontos</span>
                     <span class="text-rose-700">- ${formatBRL(res.descontosMensais)}</span>
                   </div>
                 </div>
 
-                <!-- Destaque Rendimento Líquido Mensal -->
-                <div class="bg-brand-50 rounded-xl border border-brand-200 px-3.5 py-2.5 flex items-center justify-between">
-                  <span class="text-sm font-bold text-brand-900">Rendimento Líquido Mensal</span>
-                  <span class="text-base font-extrabold text-brand-800">${formatBRL(res.liquidoMensal)}</span>
-                </div>
-
-                <!-- Quadro Folha Separada 13º Salário (se marcado) -->
+                <!-- Quadro Folha Separada 13º Salário -->
                 ${sim.decimoTerceiro ? `
                   <div class="bg-cyan-50/50 rounded-xl border border-cyan-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
                     <div class="flex items-center justify-between pb-1.5 border-b border-cyan-200/80">
@@ -1108,11 +1379,11 @@
                       <span class="font-semibold text-slate-900">${formatBRL(res.decimoBruto)}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-slate-700">Funafin sobre 13º (14%)</span>
-                      <span class="font-semibold text-rose-700">- ${formatBRL(res.funafin13)}</span>
+                      <span class="text-slate-700">${isCtd ? 'INSS' : 'FUNAFIN'} sobre 13º</span>
+                      <span class="font-semibold text-rose-700">- ${formatBRL(res.prev13)}</span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-slate-700">IRRF sobre 13º (Exclusivo)</span>
+                      <span class="text-slate-700">IRRF sobre 13º (${res.isUnificado ? 'Rateado — 2 Vincs' : 'Individual'})</span>
                       <span class="font-semibold text-rose-700">- ${formatBRL(res.irrf13)}</span>
                     </div>
                     ${res.sintepe13 > 0 ? `
@@ -1123,31 +1394,13 @@
                     ` : ''}
                   </div>
                 ` : ''}
-
-                <!-- Bases de Cálculo -->
-                <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-1 text-xs text-slate-600">
-                  <div class="flex justify-between">
-                    <span>Base FUNAFIN (Mensal):</span>
-                    <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafin)}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span>Base IRRF (Mensal):</span>
-                    <span class="font-semibold text-slate-800">${formatBRL(res.baseIrrfMensal)}</span>
-                  </div>
-                  ${sim.decimoTerceiro ? `
-                    <div class="flex justify-between pt-1 border-t border-slate-100">
-                      <span>Base FUNAFIN / IRRF (13º):</span>
-                      <span class="font-semibold text-slate-800">${formatBRL(res.baseFunafin13)} / ${formatBRL(res.baseIrrf13)}</span>
-                    </div>
-                  ` : ''}
-                </div>
               </div>
             ` : `
-              <!-- Detalhamento separado por folha -->
+              <!-- Detalhamento -->
               <div class="space-y-3">
                 <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
                   <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
-                    Resumo dos Lançamentos
+                    Resumo dos Lançamentos (Mensal)
                   </div>
                   <table class="w-full text-xs sm:text-sm">
                     <tbody class="divide-y divide-slate-100">
@@ -1194,13 +1447,6 @@
                     </table>
                   </div>
                 ` : ''}
-
-                ${temFolhaExtra ? `
-                  <div class="px-3.5 py-2.5 rounded-xl bg-brand-700 text-white font-bold text-sm flex justify-between">
-                    <span>Total Geral Líquido</span>
-                    <span>${formatBRL(res.rendimentoLiquido)}</span>
-                  </div>
-                ` : ''}
               </div>
             `}
           </div>
@@ -1209,58 +1455,89 @@
     }
 
     // =========================================================================
-    // 6. RENDERIZAÇÃO DA COMPARAÇÃO OU SOMA (2 VÍNCULOS)
+    // 6. RENDERIZAÇÃO DA COMPARAÇÃO OU SOMA (2 VÍNCULOS COM RATEIO IRRF)
     // =========================================================================
     function renderComparison() {
-      const r1 = calculateSimulation(state[1]);
-      const r2 = calculateSimulation(state[2]);
+      const s1 = state[1];
+      const s2 = state[2];
+      const r1 = calculateSimulation(s1);
+      const r2 = calculateSimulation(s2);
 
       const container = document.getElementById('comparison-container');
       if (!container) return;
 
-      // Projeção anual considerando 12 meses + 13º + 1/3 de férias (13,33) sobre o líquido mensal ordinário
-      const anual1 = r1.liquidoMensal * 13.33;
-      const anual2 = r2.liquidoMensal * 13.33;
-
       if (doisVinculos) {
-        const somaBruto = r1.rendimentoBruto + r2.rendimentoBruto;
-        const somaDesc = r1.totalDescontos + r2.totalDescontos;
-        const somaLiq = r1.rendimentoLiquido + r2.rendimentoLiquido;
-        const somaAnual = anual1 + anual2;
+        const somaBruto = round2(r1.rendimentoBruto + r2.rendimentoBruto);
+        const u = unificarIrrfMesmoCnpj ? calculateUnifiedTwoLinks(s1, r1, s2, r2) : null;
 
-        const funafin1 = r1.funafinMensal + r1.funafin13;
-        const funafin2 = r2.funafinMensal + r2.funafin13;
-        const somaFunafin = funafin1 + funafin2;
+        const prev1 = u ? u.prev1 : round2(r1.prevMensal + r1.prev13);
+        const prev2 = u ? u.prev2 : round2(r2.prevMensal + r2.prev13);
+        const somaPrev = round2(prev1 + prev2);
 
-        const irrf1 = r1.irrfMensal + r1.irrf13;
-        const irrf2 = r2.irrfMensal + r2.irrf13;
-        const somaIrrf = irrf1 + irrf2;
+        const irrf1 = u ? u.irrf1 : round2(r1.irrfMensal + r1.irrf13);
+        const irrf2 = u ? u.irrf2 : round2(r2.irrfMensal + r2.irrf13);
+        const somaIrrf = round2(irrf1 + irrf2);
+
+        const desc1 = u ? u.totalDesc1 : r1.totalDescontos;
+        const desc2 = u ? u.totalDesc2 : r2.totalDescontos;
+        const somaDesc = round2(desc1 + desc2);
+
+        const liq1 = u ? u.totalLiq1 : r1.rendimentoLiquido;
+        const liq2 = u ? u.totalLiq2 : r2.rendimentoLiquido;
+        const somaLiq = round2(liq1 + liq2);
+
+        const liqMensal1 = u ? u.liqMensal1 : r1.liquidoMensal;
+        const liqMensal2 = u ? u.liqMensal2 : r2.liquidoMensal;
+        const anual1 = round2(liqMensal1 * 13.33);
+        const anual2 = round2(liqMensal2 * 13.33);
+        const somaAnual = round2(anual1 + anual2);
+
+        const aliqMensalTxt = u ? `${(u.aliqEfetivaMensal * 100).toFixed(6).replace('.', ',')}%` : '';
+        const aliq13Txt = (u && (r1.decimoBruto > 0 || r2.decimoBruto > 0))
+          ? `${(u.aliqEfetiva13 * 100).toFixed(6).replace('.', ',')}%`
+          : '';
 
         container.innerHTML = `
-          <div class="bg-brand-50/70 border-b border-brand-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-brand-50/70 border-b border-brand-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-700 text-white">2 Vínculos</span>
-              <h2 class="text-base sm:text-lg font-bold text-slate-800">Soma das Simulações (Vínculo 1 + Vínculo 2)</h2>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">Consolidado (Vínculo 1 + Vínculo 2)</h2>
             </div>
-            <span class="text-xs text-slate-600">Consolidado das duas matrículas e projeção anual (×13,33)</span>
+
+            <!-- Toggle Mesma Fonte Pagadora -->
+            <label class="inline-flex items-center gap-2.5 cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-brand-200 shadow-sm">
+              <input type="checkbox" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                ${unificarIrrfMesmoCnpj ? 'checked' : ''} onchange="toggleUnificarIrrf(this.checked)" />
+              <span class="text-xs font-semibold text-slate-700">Mesma fonte pagadora (SEE-PE — Unificar IRRF)</span>
+            </label>
           </div>
 
           <div class="p-4 sm:p-5 space-y-5">
+            ${u && u.impactoUnificacao > 0.01 ? `
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <strong>Rateio "2 Vincs" ativo:</strong> a soma das bases no mesmo CNPJ elevou o IRRF retido na fonte em
+                  <strong>+${formatBRL(u.impactoUnificacao)}</strong> em relação aos vínculos isolados.
+                </span>
+                <span class="font-mono font-bold text-amber-950">
+                  Alíquota efetiva Mensal: ${aliqMensalTxt}${aliq13Txt ? ` | 13º: ${aliq13Txt}` : ''}
+                </span>
+              </div>
+            ` : ''}
+
             <!-- Cards de Destaque -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div class="p-4 rounded-xl border border-slate-200 bg-white">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Rendimento Bruto Total</p>
                 <p class="text-xl font-bold text-slate-900 mt-1">${formatBRL(somaBruto)}</p>
-                <span class="inline-block mt-1.5 text-xs text-slate-500 font-medium">
-                  Soma dos 2 vínculos
-                </span>
+                <span class="inline-block mt-1.5 text-xs text-slate-500 font-medium">Soma dos 2 vínculos</span>
               </div>
 
               <div class="p-4 rounded-xl border border-slate-200 bg-white">
                 <p class="text-xs font-semibold text-slate-500 uppercase">Total de Descontos</p>
                 <p class="text-xl font-bold text-rose-700 mt-1">- ${formatBRL(somaDesc)}</p>
                 <span class="inline-block mt-1.5 text-xs text-slate-500 font-medium">
-                  FUNAFIN, IRRF e outros
+                  IRRF ${unificarIrrfMesmoCnpj ? 'Unificado' : 'Separado'}: - ${formatBRL(somaIrrf)}
                 </span>
               </div>
 
@@ -1275,9 +1552,7 @@
               <div class="p-4 rounded-xl border border-cyan-200 bg-cyan-50/50">
                 <p class="text-xs font-semibold text-cyan-900 uppercase">Projeção Anual Líquida (×13,33)</p>
                 <p class="text-xl font-extrabold text-cyan-950 mt-1">${formatBRL(somaAnual)}</p>
-                <span class="inline-block mt-1.5 text-xs text-cyan-800 font-medium">
-                  12 meses + 13º + 1/3 férias
-                </span>
+                <span class="inline-block mt-1.5 text-xs text-cyan-800 font-medium">12 meses + 13º + 1/3 férias</span>
               </div>
             </div>
 
@@ -1287,8 +1562,8 @@
                 <thead class="bg-slate-100 text-slate-600">
                   <tr>
                     <th class="px-4 py-2.5 font-semibold">Indicador</th>
-                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 1 (Sim. 1)</th>
-                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 2 (Sim. 2)</th>
+                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 1 (${s1.regime === 'ctd' ? 'CTD' : 'Efetivo'})</th>
+                    <th class="px-4 py-2.5 font-semibold text-right">Vínculo 2 (${s2.regime === 'ctd' ? 'CTD' : 'Efetivo'})</th>
                     <th class="px-4 py-2.5 font-semibold text-right">Total (2 Vínculos)</th>
                   </tr>
                 </thead>
@@ -1300,29 +1575,39 @@
                     <td class="px-4 py-2.5 text-right font-bold text-slate-900">${formatBRL(somaBruto)}</td>
                   </tr>
                   <tr>
-                    <td class="px-4 py-2.5 font-medium text-slate-700">FUNAFIN (14%)</td>
-                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(funafin1)}</td>
-                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(funafin2)}</td>
-                    <td class="px-4 py-2.5 text-right font-semibold text-rose-700">- ${formatBRL(somaFunafin)}</td>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">Previdência (FUNAFIN / INSS)</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(prev1)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(prev2)}</td>
+                    <td class="px-4 py-2.5 text-right font-semibold text-rose-700">- ${formatBRL(somaPrev)}</td>
                   </tr>
                   <tr>
-                    <td class="px-4 py-2.5 font-medium text-slate-700">IRRF (Retido na Fonte)</td>
+                    <td class="px-4 py-2.5 font-medium text-slate-700">
+                      IRRF ${unificarIrrfMesmoCnpj ? '<span class="text-[11px] text-amber-700 font-semibold">(Rateado — 2 Vincs)</span>' : '(Separado)'}
+                    </td>
                     <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(irrf1)}</td>
                     <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(irrf2)}</td>
                     <td class="px-4 py-2.5 text-right font-semibold text-rose-700">- ${formatBRL(somaIrrf)}</td>
                   </tr>
                   <tr>
                     <td class="px-4 py-2.5 font-medium text-slate-700">Total de Descontos</td>
-                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(r1.totalDescontos)}</td>
-                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(r2.totalDescontos)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(desc1)}</td>
+                    <td class="px-4 py-2.5 text-right text-rose-700">- ${formatBRL(desc2)}</td>
                     <td class="px-4 py-2.5 text-right font-bold text-rose-700">- ${formatBRL(somaDesc)}</td>
                   </tr>
                   <tr class="bg-brand-50/40 font-bold">
                     <td class="px-4 py-2.5 text-brand-900">Rendimento Líquido</td>
-                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r1.rendimentoLiquido)}</td>
-                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(r2.rendimentoLiquido)}</td>
+                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(liq1)}</td>
+                    <td class="px-4 py-2.5 text-right text-slate-800">${formatBRL(liq2)}</td>
                     <td class="px-4 py-2.5 text-right text-brand-800">${formatBRL(somaLiq)}</td>
                   </tr>
+                  ${(r1.decimoBruto > 0 || r2.decimoBruto > 0) ? `
+                    <tr class="bg-cyan-50/40">
+                      <td class="px-4 py-2.5 font-medium text-cyan-950">↳ Apenas 13º Salário (Líquido${u ? ` • IRRF ${aliq13Txt}` : ''})</td>
+                      <td class="px-4 py-2.5 text-right font-semibold text-cyan-900">${formatBRL(u ? u.liq13_1 : r1.decimoLiquido)}</td>
+                      <td class="px-4 py-2.5 text-right font-semibold text-cyan-900">${formatBRL(u ? u.liq13_2 : r2.decimoLiquido)}</td>
+                      <td class="px-4 py-2.5 text-right font-bold text-cyan-950">${formatBRL(u ? round2(u.liq13_1 + u.liq13_2) : round2(r1.decimoLiquido + r2.decimoLiquido))}</td>
+                    </tr>
+                  ` : ''}
                   <tr>
                     <td class="px-4 py-2.5 font-medium text-slate-700">Projeção Anual Líquida (×13,33)</td>
                     <td class="px-4 py-2.5 text-right">${formatBRL(anual1)}</td>
@@ -1332,14 +1617,14 @@
                 </tbody>
               </table>
             </div>
-
-            <p class="text-xs text-slate-500">
-              <strong>Observação:</strong> Os valores acima somam os dois contracheques individuais. Na Declaração de Ajuste Anual do IRPF, a Receita Federal soma as rendas tributáveis dos dois vínculos, podendo haver ajuste de imposto.
-            </p>
           </div>
         `;
         return;
       }
+
+      // Modo Comparação padrão (Simulação 2 vs Simulação 1)
+      const anual1 = r1.liquidoMensal * 13.33;
+      const anual2 = r2.liquidoMensal * 13.33;
 
       const diffBruto = r2.rendimentoBruto - r1.rendimentoBruto;
       const pctBruto = r1.rendimentoBruto > 0 ? (diffBruto / r1.rendimentoBruto) * 100 : 0;
@@ -1366,42 +1651,32 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-5">
-          <!-- Cards de Destaque -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="p-4 rounded-xl border border-slate-200 bg-white">
               <p class="text-xs font-semibold text-slate-500 uppercase">Diferença no Bruto</p>
               <p class="text-xl font-bold text-slate-900 mt-1">${formatSignedBRL(diffBruto)}</p>
-              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffBruto)}">
-                ${formatPct(pctBruto)}
-              </span>
+              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffBruto)}">${formatPct(pctBruto)}</span>
             </div>
 
             <div class="p-4 rounded-xl border border-slate-200 bg-white">
               <p class="text-xs font-semibold text-slate-500 uppercase">Diferença nos Descontos</p>
               <p class="text-xl font-bold text-slate-900 mt-1">${formatSignedBRL(diffDesc)}</p>
-              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffDesc, true)}">
-                ${formatPct(pctDesc)}
-              </span>
+              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffDesc, true)}">${formatPct(pctDesc)}</span>
             </div>
 
             <div class="p-4 rounded-xl border border-brand-200 bg-brand-50/50">
               <p class="text-xs font-semibold text-brand-800 uppercase">Diferença no Líquido</p>
               <p class="text-xl font-extrabold text-brand-900 mt-1">${formatSignedBRL(diffLiq)}</p>
-              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffLiq)}">
-                ${formatPct(pctLiq)}
-              </span>
+              <span class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${badgeColor(diffLiq)}">${formatPct(pctLiq)}</span>
             </div>
 
             <div class="p-4 rounded-xl border border-cyan-200 bg-cyan-50/50">
               <p class="text-xs font-semibold text-cyan-900 uppercase">Impacto Anual Líquido (×13,33)</p>
               <p class="text-xl font-extrabold text-cyan-950 mt-1">${formatSignedBRL(diffAnual)}</p>
-              <span class="inline-block mt-1.5 text-xs text-cyan-800 font-medium">
-                12 meses + 13º + 1/3 férias
-              </span>
+              <span class="inline-block mt-1.5 text-xs text-cyan-800 font-medium">12 meses + 13º + 1/3 férias</span>
             </div>
           </div>
 
-          <!-- Tabela Comparativa -->
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-xs sm:text-sm text-left">
               <thead class="bg-slate-100 text-slate-600">
@@ -1463,12 +1738,42 @@
       renderSimulation(simId);
     }
 
+    function updateRegime(simId, regime) {
+      state[simId].regime = regime;
+      if (regime === 'ctd') {
+        const preset = CTD_PRESETS[state[simId].ctdPreset];
+        if (preset && preset.carga) state[simId].cargaHoraria = preset.carga;
+        state[simId].sintepe = false;
+      }
+      renderAll();
+    }
+
+    function updateCtdPreset(simId, presetKey) {
+      state[simId].ctdPreset = presetKey;
+      const preset = CTD_PRESETS[presetKey];
+      if (preset && preset.valor !== null) {
+        state[simId].ctdValorBase = preset.valor;
+      }
+      if (preset && preset.carga) {
+        state[simId].cargaHoraria = preset.carga;
+      }
+      renderAll();
+    }
+
+    function updateCtdValor(simId, rawVal) {
+      const val = Math.max(0, Number(rawVal) || 0);
+      state[simId].ctdValorBase = val;
+      if (Math.abs(val - 4072.47) < 0.01) state[simId].ctdPreset = 't51_150';
+      else if (Math.abs(val - 3847.97) < 0.01) state[simId].ctdPreset = 'edital_150';
+      else if (Math.abs(val - 5130.63) < 0.01) state[simId].ctdPreset = 'edital_200';
+      else state[simId].ctdPreset = 'personalizado';
+      renderAll();
+    }
+
     function updateField(simId, field, value) {
       state[simId][field] = value;
       if (field === 'titulacao') {
-        if (state[simId].gda !== '0') {
-          state[simId].gda = value;
-        }
+        if (state[simId].gda !== '0') state[simId].gda = value;
         if (state[simId].edEspecial !== '0') {
           const edEspecialMap = { lic: 'licenciatura', esp: 'especializacao', mes: 'mestrado', dou: 'doutorado' };
           state[simId].edEspecial = edEspecialMap[value] || '0';
@@ -1482,9 +1787,7 @@
 
     function updateIntegralTipo(simId, tipo) {
       state[simId].escolaIntegralTipo = tipo;
-      if (tipo in INTEGRAL_PRESETS) {
-        state[simId].escolaIntegralValor = INTEGRAL_PRESETS[tipo];
-      }
+      if (tipo in INTEGRAL_PRESETS) state[simId].escolaIntegralValor = INTEGRAL_PRESETS[tipo];
       renderAll();
     }
 
@@ -1535,15 +1838,19 @@
     function toggleDoisVinculos() {
       doisVinculos = !doisVinculos;
       updateDoisVinculosButton();
-      renderComparison();
+      renderAll();
       showToast(
         doisVinculos
-          ? 'Modo 2 Vínculos ativado: exibindo a soma das duas simulações.'
-          : 'Modo Comparação ativado: comparando Simulação 2 vs Simulação 1.'
+          ? 'Modo 2 Vínculos ativado (com unificação de IRRF na fonte).'
+          : 'Modo Comparação ativado.'
       );
     }
 
-    // Inicialização
+    function toggleUnificarIrrf(checked) {
+      unificarIrrfMesmoCnpj = checked;
+      renderAll();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       updateDoisVinculosButton();
       renderAll();
