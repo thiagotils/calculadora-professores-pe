@@ -125,50 +125,6 @@
     // 1. TABELAS EXATAS DE VENCIMENTO BASE (SEE-PE) E PRESETS CTD
     // =========================================================================
     const SALARY_TABLES = {
-      '2025': {
-        '200': {
-          magisterio: 4867.77,
-          grades: {
-            'I-A':  { lic: 4867.77, esp: 5257.19, mes: 5993.20, dou: 6892.18 },
-            'I-B':  { lic: 4940.79, esp: 5336.05, mes: 6083.10, dou: 6995.56 },
-            'I-C':  { lic: 5014.90, esp: 5416.09, mes: 6174.34, dou: 7100.49 },
-            'I-D':  { lic: 5090.12, esp: 5497.33, mes: 6266.96, dou: 7207.00 },
-            'II-A': { lic: 5217.37, esp: 5634.76, mes: 6423.63, dou: 7387.18 },
-            'II-B': { lic: 5295.64, esp: 5719.29, mes: 6519.99, dou: 7497.98 },
-            'II-C': { lic: 5375.07, esp: 5805.08, mes: 6617.79, dou: 7610.45 },
-            'II-D': { lic: 5455.70, esp: 5892.15, mes: 6717.05, dou: 7724.61 },
-            'III-A':{ lic: 5728.48, esp: 6473.18, mes: 7379.43, dou: 8486.34 },
-            'III-B':{ lic: 5814.41, esp: 6570.28, mes: 7490.12, dou: 8613.64 },
-            'III-C':{ lic: 5901.62, esp: 6668.84, mes: 7602.47, dou: 8742.84 },
-            'III-D':{ lic: 5990.15, esp: 6768.87, mes: 7716.51, dou: 8873.99 },
-            'IV-A': { lic: 6589.16, esp: 7445.75, mes: 8488.16, dou: 9761.38 },
-            'IV-B': { lic: 6720.95, esp: 7594.67, mes: 8657.92, dou: 9956.61 },
-            'IV-C': { lic: 6855.37, esp: 7746.56, mes: 8831.08, dou: 10155.74 },
-            'IV-D': { lic: 6992.47, esp: 7901.49, mes: 9007.70, dou: 10358.86 }
-          }
-        },
-        '150': {
-          magisterio: 3650.83,
-          grades: {
-            'I-A':  { lic: 3650.83, esp: 3942.89, mes: 4494.90, dou: 5169.13 },
-            'I-B':  { lic: 3705.59, esp: 4002.04, mes: 4562.32, dou: 5246.67 },
-            'I-C':  { lic: 3761.17, esp: 4062.07, mes: 4630.76, dou: 5325.37 },
-            'I-D':  { lic: 3817.59, esp: 4123.00, mes: 4700.22, dou: 5405.25 },
-            'II-A': { lic: 3913.03, esp: 4226.07, mes: 4817.72, dou: 5540.38 },
-            'II-B': { lic: 3971.73, esp: 4289.46, mes: 4889.99, dou: 5623.49 },
-            'II-C': { lic: 4031.30, esp: 4353.81, mes: 4963.34, dou: 5707.84 },
-            'II-D': { lic: 4091.77, esp: 4419.11, mes: 5037.79, dou: 5793.46 },
-            'III-A':{ lic: 4296.36, esp: 4854.89, mes: 5534.57, dou: 6364.76 },
-            'III-B':{ lic: 4360.81, esp: 4927.71, mes: 5617.59, dou: 6460.23 },
-            'III-C':{ lic: 4426.22, esp: 5001.63, mes: 5701.85, dou: 6557.13 },
-            'III-D':{ lic: 4492.61, esp: 5076.65, mes: 5787.38, dou: 6655.49 },
-            'IV-A': { lic: 4941.87, esp: 5584.32, mes: 6366.12, dou: 7321.04 },
-            'IV-B': { lic: 5040.71, esp: 5696.00, mes: 6493.44, dou: 7467.46 },
-            'IV-C': { lic: 5141.52, esp: 5809.92, mes: 6623.31, dou: 7616.81 },
-            'IV-D': { lic: 5244.35, esp: 5926.12, mes: 6755.78, dou: 7769.14 }
-          }
-        }
-      },
       '2026': {
         '200': {
           magisterio: 5130.63,
@@ -260,16 +216,15 @@
     };
 
     const CTD_PRESETS = {
-      t51_150:     { label: 'Técnico / Intérprete (Tab. 1CTDEDU — Faixa T51 / 150 h/a)', valor: 4072.47, carga: '150' },
-      edital_150:  { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 150 h/a)', valor: 3847.97, carga: '150' },
-      edital_200:  { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 200 h/a)', valor: 5130.63, carga: '200' },
+      t51_150:       { label: 'Técnico / Intérprete (Tab. 1CTDEDU — Faixa T51 / 150 h/a)', valor: 4072.47, carga: '150' },
+      edital_150:    { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 150 h/a)', valor: 3847.97, carga: '150' },
+      edital_200:    { label: 'Prof. / Intérprete / Braillista (Edital 2026 — 200 h/a)', valor: 5130.63, carga: '200' },
       personalizado: { label: 'Outro valor (Personalizado)', valor: null, carga: null }
     };
 
     const VIGENCIA_LABELS = {
       '2026': 'Junho 2026 (PLC 3933/2026)',
-      '2026_retro': 'Janeiro 2026 (PLC 3933/2026)',
-      '2025': 'Junho 2025'
+      '2026_retro': 'Janeiro 2026 (PLC 3933/2026)'
     };
 
     const TITULACAO_LABELS = {
@@ -541,7 +496,7 @@
       const vrValor = sim.valeRefeicao ? (sim.cargaHoraria === '150' ? 290.40 : 401.28) : 0;
       const outrosIsentos = Math.max(0, Number(sim.outrosIsentos) || 0);
 
-      // Auxílio-Transporte: crédito no cartão VEM (fora da folha) + desconto sobre o vencimento base (1% CTD / 1,5% Efetivo)
+      // Auxílio-Transporte: crédito no cartão VEM (fora da folha) + desconto de 1% (CTD) ou 1,5% (Efetivo) sobre o vencimento base
       const transporteAliquota = isCtd ? 0.01 : 0.015;
       const transporteAliquotaLabel = isCtd ? '1%' : '1,5%';
       const transporteCreditoVem = sim.auxilioTransporte
@@ -674,6 +629,7 @@
         aulasExtrasValor,
         vrValor,
         outrosIsentos,
+        transporteAliquota,
         transporteAliquotaLabel,
         transporteCreditoVem,
         descontoTransporte,
@@ -786,8 +742,6 @@
         irrfMensal2,
         irrfMensalTotal,
         aliqEfetivaMensal,
-        usouSimplificadoMensal: irrfMensalUnifObj.usouSimplificado,
-        redutor2026Mensal: irrfMensalUnifObj.redutor2026,
         irrf13_1,
         irrf13_2,
         irrf13Total,
@@ -811,11 +765,9 @@
       };
     }
 
-    // Retorna o resultado efetivo de cada simulação (individual ou já com rateio de 2 Vínculos)
+    // Retorna o resultado efetivo da simulação (aplicando o rateio de 2 Vínculos quando ativo)
     function getEffectiveSimulationResult(simId) {
-      const sim = state[simId];
-      const baseRes = calculateSimulation(sim);
-
+      const baseRes = calculateSimulation(state[simId]);
       if (!doisVinculos || !unificarIrrfMesmoCnpj) {
         return { ...baseRes, isUnificado: false };
       }
@@ -846,8 +798,9 @@
         return item;
       });
 
+      const prev13Label = `${baseRes.isCtd ? 'INSS' : 'FUNAFIN'} sobre 13º`;
       const itens13 = baseRes.itens13.map(item => {
-        if (item.label.includes('sobre 13º') && (item.label.startsWith('INSS') || item.label.startsWith('FUNAFIN'))) {
+        if (item.label === prev13Label) {
           return { ...item, valor: prev13 };
         }
         if (item.label === 'IRRF sobre 13º (Individual)') {
@@ -861,7 +814,6 @@
         isUnificado: true,
         prevMensal,
         irrfMensal,
-        usouSimplificadoMensal: u.usouSimplificadoMensal,
         descontosMensais,
         liquidoMensal,
         prev13,
@@ -959,7 +911,6 @@
                       <select class="${inputClass}" onchange="updateField(${simId}, 'vigencia', this.value)">
                         <option value="2026" ${sim.vigencia === '2026' ? 'selected' : ''}>Junho 2026 (PLC 3933/2026)</option>
                         <option value="2026_retro" ${sim.vigencia === '2026_retro' ? 'selected' : ''}>Janeiro 2026 (PLC 3933/2026)</option>
-                        <option value="2025" ${sim.vigencia === '2025' ? 'selected' : ''}>Junho 2025</option>
                       </select>
                     </div>
 
